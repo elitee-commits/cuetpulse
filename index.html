@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CUETPulse — Minimalist CUET UG PYQ & Mock Workspace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090B;
+      --surface: #111114;
+      --surface-hover: #18181D;
+      --border: #222228;
+      --text-primary: #F4F4F5;
+      --text-secondary: #A1A1AA;
+      --text-muted: #71717A;
+      --accent: #6366F1;
+      --accent-soft: rgba(99, 102, 241, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #09090B; }
+    ::-webkit-scrollbar-thumb { background: #27272A; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3F3F46; }
+    .hairline { border-color: #222228; }
+    .card-surface {
+      background: #111114;
+      border: 1px solid #222228;
+      border-radius: 12px;
+    }
+    .card-surface-hover:hover {
+      background: #151519;
+      border-color: #2E2E36;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Mobile Bar -->
+  <header class="lg:hidden flex items-center justify-between px-4 py-3 border-b hairline bg-[#09090B] sticky top-0 z-30">
+    <div class="flex items-center gap-2.5">
+      <div class="w-7 h-7 rounded-lg bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 font-bold text-xs">CP</div>
+      <span class="font-semibold tracking-tight text-sm">CUETPulse</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleAudioDrawer()" class="px-2.5 py-1.5 rounded-lg border hairline text-xs text-zinc-300 hover:bg-zinc-900">Audio</button>
+      <button onclick="toggleSidebar()" class="px-2.5 py-1.5 rounded-lg border hairline text-xs text-zinc-300 hover:bg-zinc-900">Menu</button>
+    </div>
+  </header>
+
+  <div class="flex flex-1 min-h-0">
+    <!-- Persistent Left Sidebar -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-[#0B0B0E] border-r hairline flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200">
+      <div>
+        <!-- Brand -->
+        <div class="px-5 py-5 border-b hairline flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 font-semibold text-xs font-mono-code">CP</div>
+            <div>
+              <div class="text-sm font-semibold tracking-tight text-zinc-100">CUETPulse</div>
+              <div class="text-[11px] text-zinc-500">Commerce + CS · UG</div>
+            </div>
+          </div>
+          <button onclick="toggleSidebar()" class="lg:hidden text-zinc-500 hover:text-zinc-300 text-xs">✕</button>
+        </div>
+
+        <!-- Navigation -->
+        <div class="p-3 space-y-1">
+          <div class="px-2.5 pt-1 pb-1.5 text-[10px] font-medium uppercase tracking-wider text-zinc-500">Overview</div>
+          <button onclick="navigate('home')" id="nav-home" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-zinc-200 bg-zinc-900/90 border border-zinc-800">
+            <span class="flex items-center gap-2.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
+              Home Dashboard
+            </span>
+            <span id="nav-home-count" class="font-mono-code text-[11px] text-zinc-500">0</span>
+          </button>
+
+          <div class="px-2.5 pt-4 pb-1.5 text-[10px] font-medium uppercase tracking-wider text-zinc-500">Subjects (Chapter PYQs)</div>
+          <button onclick="navigate('accountancy')" id="nav-accountancy" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50">
+            <span>Accountancy</span>
+            <span class="font-mono-code text-[11px] text-zinc-600">301</span>
+          </button>
+          <button onclick="navigate('economics')" id="nav-economics" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50">
+            <span>Economics (3 Units)</span>
+            <span class="font-mono-code text-[11px] text-zinc-600">309</span>
+          </button>
+          <button onclick="navigate('bst')" id="nav-bst" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50">
+            <span>Business Studies</span>
+            <span class="font-mono-code text-[11px] text-zinc-600">305</span>
+          </button>
+          <button onclick="navigate('english')" id="nav-english" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50">
+            <span>English Language</span>
+            <span class="font-mono-code text-[11px] text-zinc-600">101</span>
+          </button>
+          <button onclick="navigate('cs')" id="nav-cs" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50">
+            <span>Computer Science</span>
+            <span class="font-mono-code text-[11px] text-zinc-600">308</span>
+          </button>
+
+          <div class="px-2.5 pt-4 pb-1.5 text-[10px] font-medium uppercase tracking-wider text-zinc-500">Tools</div>
+          <button onclick="openImporterModal()" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50">
+            <span>+ Import Custom PYQs</span>
+            <span class="font-mono-code text-[10px] text-zinc-600">JSON/TXT</span>
+          </button>
+          <button onclick="exportProgressData()" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50">
+            <span>Backup Progress</span>
+            <span class="font-mono-code text-[10px] text-zinc-600">.JSON</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Study Audio Trigger -->
+      <div class="p-3 border-t hairline">
+        <button onclick="toggleAudioDrawer()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#121216] border hairline hover:border-zinc-700 transition">
+          <div class="flex items-center gap-2.5">
+            <span id="audio-status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <div class="text-left">
+              <div class="text-xs font-medium text-zinc-200">Study Audio</div>
+              <div id="audio-sidebar-sub" class="text-[10px] text-zinc-500 truncate max-w-[130px]">Spotify & YT Music</div>
+            </div>
+          </div>
+          <span class="text-[11px] text-zinc-400 font-mono-code">Open</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main id="main-workspace" class="flex-1 overflow-y-auto px-5 py-6 lg:px-10 lg:py-8 max-w-6xl mx-auto w-full">
+      <!-- Dynamic View Container -->
+      <div id="view-container"></div>
+    </main>
+  </div>
+
+  <!-- Dockable Study Audio & Account Link Drawer -->
+  <div id="audio-drawer" class="fixed bottom-4 right-4 z-50 w-[360px] max-w-[calc(100vw-2rem)] bg-[#111115] border border-zinc-800 rounded-2xl shadow-2xl hidden overflow-hidden">
+    <div class="px-4 py-3 border-b hairline flex items-center justify-between bg-[#141419]">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span class="text-xs font-semibold text-zinc-100">Study Audio · Focus Stream</span>
+      </div>
+      <button onclick="toggleAudioDrawer()" class="text-xs text-zinc-400 hover:text-zinc-200 px-1.5 py-0.5 rounded">Hide</button>
+    </div>
+
+    <!-- Drawer Tabs -->
+    <div class="grid grid-cols-2 border-b hairline bg-[#0D0D10] text-xs">
+      <button onclick="switchAudioTab('player')" id="audio-tab-player" class="py-2 font-medium text-zinc-100 border-b-2 border-indigo-500">Player & Presets</button>
+      <button onclick="switchAudioTab('account')" id="audio-tab-account" class="py-2 font-medium text-zinc-500 hover:text-zinc-300">Connect Account</button>
+    </div>
+
+    <!-- Tab 1: Player -->
+    <div id="audio-panel-player" class="p-3.5 space-y-3">
+      <div class="flex gap-1.5">
+        <button onclick="loadPresetStream('spotify_lofi')" class="flex-1 py-1.5 px-2 rounded-lg bg-zinc-900 border hairline text-[11px] text-zinc-300 hover:border-zinc-700">Spotify Lo-Fi</button>
+        <button onclick="loadPresetStream('yt_lofi')" class="flex-1 py-1.5 px-2 rounded-lg bg-zinc-900 border hairline text-[11px] text-zinc-300 hover:border-zinc-700">YT Focus Beats</button>
+        <button onclick="loadPresetStream('spotify_piano')" class="flex-1 py-1.5 px-2 rounded-lg bg-zinc-900 border hairline text-[11px] text-zinc-300 hover:border-zinc-700">Deep Piano</button>
+      </div>
+
+      <div class="flex gap-1.5">
+        <input id="custom-audio-url" type="text" placeholder="Paste Spotify or YT Music playlist URL..." class="flex-1 bg-[#09090B] border hairline rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-indigo-500" />
+        <button onclick="loadCustomAudioUrl()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium">Load</button>
+      </div>
+
+      <!-- Saved Personal Playlists Quick Bar -->
+      <div id="saved-playlists-bar" class="space-y-1.5"></div>
+
+      <!-- Embed Frame -->
+      <div id="audio-embed-container" class="rounded-xl overflow-hidden border hairline bg-[#09090B] h-[152px] flex items-center justify-center">
+        <iframe id="audio-iframe" style="border-radius:12px" src="https://open.spotify.com/embed/playlist/37i9dQZF1DWWQRwui0ExPn?utm_source=generator&theme=0" width="100%" height="152" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+      </div>
+    </div>
+
+    <!-- Tab 2: Account Linking -->
+    <div id="audio-panel-account" class="p-3.5 space-y-3.5 hidden max-h-[380px] overflow-y-auto">
+      <!-- Spotify OAuth PKCE Section -->
+      <div class="p-3 rounded-xl bg-[#0D0D11] border hairline space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-emerald-400">Spotify Account Sync</span>
+          <span id="spotify-conn-badge" class="text-[10px] font-mono-code px-2 py-0.5 rounded bg-zinc-900 text-zinc-400">Not Linked</span>
+        </div>
+        <p class="text-[11px] text-zinc-400 leading-relaxed">
+          If you are logged into <span class="text-zinc-200">open.spotify.com</span> in this browser, any pasted playlist plays full tracks automatically. To import your personal playlists list via Spotify Web API:
+        </p>
+        <div class="space-y-1.5">
+          <input id="spotify-client-id" type="text" placeholder="Paste Spotify App Client ID (32 chars)" class="w-full bg-[#09090B] border hairline rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 placeholder-zinc-600 font-mono-code" />
+          <div class="text-[10px] text-zinc-500 font-mono-code break-all">Redirect URI: <span id="current-redirect-uri" class="text-zinc-300"></span></div>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="connectSpotifyOAuth()" class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium">Connect Spotify</button>
+          <button onclick="disconnectSpotify()" class="px-2.5 py-1.5 rounded-lg border hairline text-xs text-zinc-400 hover:text-zinc-200">Reset</button>
+        </div>
+        <div id="spotify-user-playlists" class="space-y-1 pt-1"></div>
+      </div>
+
+      <!-- YouTube / YT Music Personal Vault -->
+      <div class="p-3 rounded-xl bg-[#0D0D11] border hairline space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-rose-400">YouTube Music Personal Vault</span>
+          <span class="text-[10px] font-mono-code text-zinc-500">Saved Locally</span>
+        </div>
+        <p class="text-[11px] text-zinc-400 leading-relaxed">
+          Save your personal YT Music or YouTube playlists here for one-click access during mocks.
+        </p>
+        <input id="ytm-playlist-name" type="text" placeholder="Playlist name (e.g., Late Night Grinding)" class="w-full bg-[#09090B] border hairline rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 placeholder-zinc-600" />
+        <div class="flex gap-1.5">
+          <input id="ytm-playlist-url" type="text" placeholder="https://music.youtube.com/playlist?list=..." class="flex-1 bg-[#09090B] border hairline rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 placeholder-zinc-600" />
+          <button onclick="savePersonalPlaylist()" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-xs font-medium">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom PYQ Importer Modal -->
+  <div id="importer-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="bg-[#111115] border border-zinc-800 rounded-2xl w-full max-w-xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b hairline pb-3">
+        <div>
+          <h3 class="text-sm font-semibold text-zinc-100">Import Chapter-Wise PYQs</h3>
+          <p class="text-xs text-zinc-500">Add custom MCQs to any subject and chapter permanently.</p>
+        </div>
+        <button onclick="closeImporterModal()" class="text-xs text-zinc-400 hover:text-zinc-200 px-2 py-1">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] text-zinc-400 mb-1">Subject</label>
+          <select id="imp-subject" onchange="updateImporterChapters()" class="w-full bg-[#09090B] border hairline rounded-lg px-2.5 py-2 text-xs text-zinc-200">
+            <option value="accountancy">Accountancy (301)</option>
+            <option value="economics">Economics (309)</option>
+            <option value="bst">Business Studies (305)</option>
+            <option value="english">English (101)</option>
+            <option value="cs">Computer Science (308)</option>
+          </select>
+        </div>
+        <div id="imp-unit-wrap" class="hidden">
+          <label class="block text-[11px] text-zinc-400 mb-1">Economics Unit</label>
+          <select id="imp-unit" onchange="updateImporterChapters()" class="w-full bg-[#09090B] border hairline rounded-lg px-2.5 py-2 text-xs text-zinc-200">
+            <option value="Micro Economics">Micro Economics</option>
+            <option value="Macro Economics">Macro Economics</option>
+            <option value="Indian Economic Development">Indian Economic Development</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-[11px] text-zinc-400 mb-1">Chapter</label>
+          <select id="imp-chapter" class="w-full bg-[#09090B] border hairline rounded-lg px-2.5 py-2 text-xs text-zinc-200"></select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[11px] text-zinc-400 mb-1">Paste Questions (JSON Array or Pipe Format: Question | OptA | OptB | OptC | OptD | CorrectIndex(0-3) | Explanation)</label>
+        <textarea id="imp-raw" rows="6" placeholder='Example:&#10;What is the sacrifice ratio formula? | Old Ratio - New Ratio | New Ratio - Old Ratio | Gaining Ratio - Old Ratio | None | 0 | Sacrificing Ratio = Old Share - New Share.' class="w-full bg-[#09090B] border hairline rounded-lg p-3 text-xs text-zinc-200 font-mono-code placeholder-zinc-600 focus:outline-none focus:border-indigo-500"></textarea>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button onclick="closeImporterModal()" class="px-3.5 py-2 rounded-lg border hairline text-xs text-zinc-400 hover:text-zinc-200">Cancel</button>
+        <button onclick="processImportedQuestions()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium">Add to Question Bank</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ============================================================================
+// 1. OFFICIAL SYLLABUS & CHAPTER-WISE CUET PYQ BANK (ALL 5 SUBJECTS + 3 ECO UNITS)
+// ============================================================================
+const SUBJECT_META = {
+  accountancy: {
+    code: '301',
+    name: 'Accountancy',
+    subtitle: 'Partnership, Company Accounts, Financial Statement Analysis & Computerized Accounting',
+    chapters: [
+      'Accounting for Partnership: Basic Concepts',
+      'Reconstitution of Partnership: Admission of a Partner',
+      'Reconstitution of Partnership: Retirement & Death',
+      'Dissolution of Partnership Firm',
+      'Accounting for Share Capital',
+      'Issue and Redemption of Debentures',
+      'Financial Statements & Analysis (Ratios)',
+      'Cash Flow Statement',
+      'Computerized Accounting System'
+    ]
+  },
+  economics: {
+    code: '309',
+    name: 'Economics',
+    subtitle: 'Segmented into Micro Economics, Macro Economics & Indian Economic Development',
+    units: {
+      'Micro Economics': [
+        'Introduction to Microeconomics & PPF',
+        'Consumer Behaviour & Demand Analysis'
+      ],
+      'Macro Economics': [
+        'National Income and Related Aggregates',
+        'Money and Banking',
+        'Determination of Income and Employment',
+        'Government Budget and the Economy',
+        'Balance of Payments & Foreign Exchange'
+      ],
+      'Indian Economic Development': [
+        'Development Experience (1947–90) & Economic Reforms 1991',
+        'Current Challenges Facing Indian Economy',
+        'Development Experience of India: A Comparison with Neighbours'
+      ]
+    }
+  },
+  bst: {
+    code: '305',
+    name: 'Business Studies',
+    subtitle: 'Principles & Functions of Management, Business Finance & Marketing',
+    chapters: [
+      'Nature and Significance of Management',
+      'Principles of Management',
+      'Business Environment',
+      'Planning',
+      'Organising',
+      'Staffing',
+      'Directing',
+      'Controlling',
+      'Financial Management',
+      'Financial Markets',
+      'Marketing Management',
+      'Consumer Protection & Entrepreneurship'
+    ]
+  },
+  english: {
+    code: '101',
+    name: 'English Language',
+    subtitle: 'Reading Comprehension, Verbal Ability, Grammar, Vocabulary & Figures of Speech',
+    chapters: [
+      'Reading Comprehension (Factual & Literary)',
+      'Vocabulary: Synonyms, Antonyms & One-Word Substitution',
+      'Idioms, Phrases & Phrasal Verbs',
+      'Grammar: Tenses, Modals, Active-Passive & Narration',
+      'Para Jumbles & Sentence Rearrangement',
+      'Figures of Speech & Literary Devices'
+    ]
+  },
+  cs: {
+    code: '308',
+    name: 'Computer Science',
+    subtitle: 'Python Exception & File Handling, SQL Databases, Stacks/Queues & Computer Networks',
+    chapters: [
+      'Exception & File Handling in Python',
+      'Database Concepts & Structured Query Language (SQL)',
+      'Data Structures: Stack & Queue',
+      'Searching & Sorting Algorithms',
+      'Computer Networks & Data Communication',
+      'Security Aspects & Web Technologies'
+    ]
+  }
+};
+
+const BASE_QUESTIONS = [
+  // ================= ACCOUNTANCY =================
+  { id: 'acc-1', subject: 'accountancy', chapter: 'Accounting for Partnership: Basic Concepts', year: 'CUET 2024', q: 'In the absence of a Partnership Deed, interest on a partner’s loan to the firm is allowed at:', options: ['6% p.a.', '6% per month', '8% p.a.', 'No interest is allowed'], ans: 0, exp: 'Under the Indian Partnership Act, 1932, if the deed is silent, interest on partner’s loan is payable @ 6% per annum even if there is a loss.' },
+  { id: 'acc-2', subject: 'accountancy', chapter: 'Accounting for Partnership: Basic Concepts', year: 'CUET 2023', q: 'A and B are partners sharing profits in 3:2. A withdraws ₹4,000 at the end of every month for 12 months. Interest on drawings @ 6% p.a. is:', options: ['₹1,320', '₹1,440', '₹1,560', '₹1,200'], ans: 0, exp: 'Total drawings = 4,000 × 12 = ₹48,000. Average period for end of every month = 5.5 months. Interest = 48,000 × (6/100) × (5.5/12) = ₹1,320.' },
+  { id: 'acc-3', subject: 'accountancy', chapter: 'Accounting for Partnership: Basic Concepts', year: 'CUET 2024', q: 'Which of the following items is recorded on the credit side of Partner’s Current Account under Fixed Capital Method?', options: ['Interest on Capital', 'Interest on Drawings', 'Drawings against profit', 'Share of Loss'], ans: 0, exp: 'Interest on Capital, Salary, Commission, and Share of Profit increase partner’s current balance and are credited.' },
+
+  { id: 'acc-4', subject: 'accountancy', chapter: 'Reconstitution of Partnership: Admission of a Partner', year: 'CUET 2024', q: 'X and Y share profits in 5:3. Z is admitted for 1/4th share which he acquires equally from X and Y. The new profit sharing ratio is:', options: ['4:2:2 (or 2:1:1)', '5:3:2', '3:2:1', '7:5:4'], ans: 0, exp: 'Z takes 1/8 from X and 1/8 from Y. X new = 5/8 - 1/8 = 4/8; Y new = 3/8 - 1/8 = 2/8; Z = 2/8. Ratio = 4:2:2 = 2:1:1.' },
+  { id: 'acc-5', subject: 'accountancy', chapter: 'Reconstitution of Partnership: Admission of a Partner', year: 'CUET 2023', q: 'When a new partner brings his share of goodwill in cash, it is shared by old partners in their:', options: ['Sacrificing Ratio', 'Old Profit Sharing Ratio', 'New Profit Sharing Ratio', 'Capital Ratio'], ans: 0, exp: 'Premium for goodwill compensates old partners for the share of profit they sacrifice in favor of the incoming partner.' },
+  { id: 'acc-6', subject: 'accountancy', chapter: 'Reconstitution of Partnership: Admission of a Partner', year: 'CUET 2022', q: 'Unrecorded investments worth ₹15,000 found at the time of admission of a partner will be:', options: ['Credited to Revaluation Account', 'Debited to Revaluation Account', 'Credited to Old Partners Capital A/c directly', 'Shown only in old Balance Sheet'], ans: 0, exp: 'Increase in assets (unrecorded asset recorded) is a gain and is credited to Revaluation Account.' },
+
+  { id: 'acc-7', subject: 'accountancy', chapter: 'Reconstitution of Partnership: Retirement & Death', year: 'CUET 2024', q: 'P, Q and R share profits in 4:3:2. Q retires and his share is taken over by P and R in the ratio 3:2. Gaining ratio of P and R is:', options: ['3:2', '4:2', '2:1', '5:3'], ans: 0, exp: 'When continuing partners acquire the retiring partner’s share in a specified ratio, that exact acquisition ratio (3:2) is their Gaining Ratio.' },
+  { id: 'acc-8', subject: 'accountancy', chapter: 'Reconstitution of Partnership: Retirement & Death', year: 'CUET 2023', q: 'Profit & Loss Suspense Account is opened to record the deceased partner’s share of profit up to the date of death when:', options: ['Profit sharing ratio of remaining partners does not change', 'Profit sharing ratio of remaining partners changes', 'Firm incurs a heavy loss', 'Deceased partner had debit capital balance'], ans: 0, exp: 'P&L Suspense A/c is used when remaining partners continue in their old relative profit-sharing ratio.' },
+
+  { id: 'acc-9', subject: 'accountancy', chapter: 'Dissolution of Partnership Firm', year: 'CUET 2024', q: 'On dissolution of a firm, Provision for Doubtful Debts appearing in the Balance Sheet is transferred to:', options: ['Credit side of Realisation Account', 'Debit side of Realisation Account', 'Partners’ Capital Accounts', 'Bank Account'], ans: 0, exp: 'Debtors are transferred at gross value to Debit of Realisation A/c, and Provision for Doubtful Debts is transferred to Credit of Realisation A/c.' },
+  { id: 'acc-10', subject: 'accountancy', chapter: 'Dissolution of Partnership Firm', year: 'CUET 2023', q: 'Realisation expenses of ₹5,000 were to be borne by partner A, but were paid by the firm. Which account will be debited?', options: ['A’s Capital Account', 'Realisation Account', 'Cash/Bank Account', 'Profit & Loss Account'], ans: 0, exp: 'Since A agreed to bear the expense personally, payment by the firm is treated as drawings/recovery from A, debiting A’s Capital A/c.' },
+
+  { id: 'acc-11', subject: 'accountancy', chapter: 'Accounting for Share Capital', year: 'CUET 2024', q: 'A company forfeited 500 shares of ₹10 each (₹8 called up) on which ₹5 per share was paid. Minimum reissue price per share can be:', options: ['₹3', '₹5', '₹2', '₹8'], ans: 0, exp: 'Maximum permissible discount on reissue equals the amount forfeited (₹5). Hence minimum reissue price = ₹8 called up - ₹5 = ₹3.' },
+  { id: 'acc-12', subject: 'accountancy', chapter: 'Accounting for Share Capital', year: 'CUET 2023', q: 'As per Section 52 of the Companies Act 2013, Securities Premium Reserve CANNOT be utilized for:', options: ['Payment of cash dividend to shareholders', 'Writing off preliminary expenses', 'Issue of fully paid bonus shares', 'Buy-back of own shares'], ans: 0, exp: 'Securities Premium is a capital receipt and cannot be distributed as cash dividend.' },
+
+  { id: 'acc-13', subject: 'accountancy', chapter: 'Issue and Redemption of Debentures', year: 'CUET 2024', q: 'When debentures are issued at a discount and redeemable at a premium, which account is debited at the time of allotment?', options: ['Loss on Issue of Debentures A/c', 'Premium on Redemption of Debentures A/c', 'Debenture Suspense A/c', 'Capital Reserve A/c'], ans: 0, exp: 'Both Discount on Issue and Premium payable on Redemption are combined and debited to Loss on Issue of Debentures A/c.' },
+  { id: 'acc-14', subject: 'accountancy', chapter: 'Issue and Redemption of Debentures', year: 'CUET 2023', q: 'Debentures issued as collateral security are shown in the Balance Sheet under:', options: ['Long-term Borrowings (with Debenture Suspense deducted)', 'Shareholders’ Funds', 'Other Current Liabilities', 'Contingent Liabilities only'], ans: 0, exp: 'When recorded in books, Debentures A/c is shown under Long-term Borrowings less Debenture Suspense A/c (net nil).' },
+
+  { id: 'acc-15', subject: 'accountancy', chapter: 'Financial Statements & Analysis (Ratios)', year: 'CUET 2024', q: 'Current Ratio of a company is 2:1. Purchase of goods on credit will:', options: ['Decrease the Current Ratio', 'Increase the Current Ratio', 'Not change the Current Ratio', 'Make Quick Ratio zero'], ans: 0, exp: 'Equal addition to numerator (Inventory) and denominator (Trade Payables) when ratio > 1 reduces the ratio.' },
+  { id: 'acc-16', subject: 'accountancy', chapter: 'Financial Statements & Analysis (Ratios)', year: 'CUET 2023', q: 'Calls-in-Advance is shown in a Company’s Balance Sheet under the main head:', options: ['Current Liabilities', 'Shareholders’ Funds', 'Non-Current Liabilities', 'Current Assets'], ans: 0, exp: 'Calls-in-Advance is shown under Current Liabilities -> Other Current Liabilities.' },
+
+  { id: 'acc-17', subject: 'accountancy', chapter: 'Cash Flow Statement', year: 'CUET 2024', q: 'Dividend paid by a manufacturing company is classified under AS-3 as:', options: ['Financing Activity', 'Operating Activity', 'Investing Activity', 'Cash & Cash Equivalent'], ans: 0, exp: 'For all enterprises (financial or non-financial), dividend paid is always a Financing Activity.' },
+  { id: 'acc-18', subject: 'accountancy', chapter: 'Cash Flow Statement', year: 'CUET 2023', q: 'Interest received by a finance company (e.g., a bank or NBFC) is classified as:', options: ['Operating Activity', 'Investing Activity', 'Financing Activity', 'Extraordinary Item'], ans: 0, exp: 'For a financial enterprise, lending/borrowing is its principal revenue-producing activity, so interest received is Operating.' },
+
+  { id: 'acc-19', subject: 'accountancy', chapter: 'Computerized Accounting System', year: 'CUET 2024', q: 'In DBMS/Computerized Accounting, a unique attribute that identifies each record in a table is called:', options: ['Primary Key', 'Foreign Key', 'Composite Attribute', 'Data Redundancy'], ans: 0, exp: 'A Primary Key uniquely identifies every tuple/row in a relational database table.' },
+  { id: 'acc-20', subject: 'accountancy', chapter: 'Computerized Accounting System', year: 'CUET 2023', q: 'Which spreadsheet function in Excel/Calc calculates the periodic payment for a loan based on constant payments and interest rate?', options: ['PMT', 'PV', 'FV', 'NPER'], ans: 0, exp: 'PMT(rate, nper, pv) computes the constant periodic installment of a loan.' },
+
+  // ================= ECONOMICS: MICRO =================
+  { id: 'eco-m1', subject: 'economics', unit: 'Micro Economics', chapter: 'Introduction to Microeconomics & PPF', year: 'CUET 2024', q: 'If resources are shifted from Good X to Good Y and Marginal Opportunity Cost is constant, the Production Possibility Frontier (PPF) will be:', options: ['A downward sloping straight line', 'Concave to the origin', 'Convex to the origin', 'Parallel to X-axis'], ans: 0, exp: 'Constant Marginal Rate of Transformation (MRT) yields a constant slope, producing a straight-line PPF.' },
+  { id: 'eco-m2', subject: 'economics', unit: 'Micro Economics', chapter: 'Introduction to Microeconomics & PPF', year: 'CUET 2023', q: 'Massive unemployment in an economy shifts the economy’s operating point:', options: ['Inside the PPF without shifting the PPF itself', 'Outward to the right of the PPF', 'Along the PPF upward', 'To the origin (0,0)'], ans: 0, exp: 'Unemployment represents under-utilization of existing resources, placing the economy inside the existing PPF.' },
+  { id: 'eco-m3', subject: 'economics', unit: 'Micro Economics', chapter: 'Introduction to Microeconomics & PPF', year: 'CUET 2024', q: 'Which of the following is a normative economic statement?', options: ['The government should provide free healthcare to all citizens', 'Inflation rate in India was 5.1% last quarter', 'Increase in price leads to fall in quantity demanded', 'India is a mixed economy'], ans: 0, exp: 'Normative statements express value judgments ("what ought to be") rather than verifiable facts.' },
+
+  { id: 'eco-m4', subject: 'economics', unit: 'Micro Economics', chapter: 'Consumer Behaviour & Demand Analysis', year: 'CUET 2024', q: 'When Total Utility (TU) is at its maximum, Marginal Utility (MU) is:', options: ['Zero', 'Positive and increasing', 'Negative', 'Equal to Average Utility'], ans: 0, exp: 'At the point of satiety, TU peaks and MU = 0; beyond this point MU turns negative and TU declines.' },
+  { id: 'eco-m5', subject: 'economics', unit: 'Micro Economics', chapter: 'Consumer Behaviour & Demand Analysis', year: 'CUET 2023', q: 'For a Giffen good, the income effect is ____ and ____ than the substitution effect:', options: ['Negative, stronger', 'Positive, weaker', 'Negative, weaker', 'Zero, equal'], ans: 0, exp: 'For Giffen goods, the negative income effect outweighs the substitution effect, creating an upward-sloping demand curve.' },
+  { id: 'eco-m6', subject: 'economics', unit: 'Micro Economics', chapter: 'Consumer Behaviour & Demand Analysis', year: 'CUET 2024', q: 'Price of a commodity falls from ₹10 to ₹8 and quantity demanded rises from 100 to 130 units. Price elasticity of demand (Ed) is:', options: ['1.5', '1.2', '0.67', '2.0'], ans: 0, exp: '%ΔQ = (30/100)×100 = 30%. %ΔP = (-2/10)×100 = -20%. |Ed| = 30% / 20% = 1.5.' },
+
+  // ================= ECONOMICS: MACRO =================
+  { id: 'eco-ma1', subject: 'economics', unit: 'Macro Economics', chapter: 'National Income and Related Aggregates', year: 'CUET 2024', q: 'Which of the following is NOT included in the estimation of Domestic Income (NDP at FC)?', options: ['Remittances sent by an NRI from London to his family in Delhi', 'Salary paid to Indian staff working in the Indian Embassy in Tokyo', 'Profit earned by a foreign bank branch in Mumbai', 'Imputed rent of owner-occupied houses'], ans: 0, exp: 'Remittances are unilateral transfer payments, not factor income earned from production.' },
+  { id: 'eco-ma2', subject: 'economics', unit: 'Macro Economics', chapter: 'National Income and Related Aggregates', year: 'CUET 2023', q: 'If Real GDP is ₹500 crore and GDP Deflator is 120, what is Nominal GDP?', options: ['₹600 crore', '₹416.67 crore', '₹620 crore', '₹380 crore'], ans: 0, exp: 'GDP Deflator = (Nominal GDP / Real GDP) × 100 => 120 = (Nominal / 500) × 100 => Nominal GDP = ₹600 crore.' },
+
+  { id: 'eco-ma3', subject: 'economics', unit: 'Macro Economics', chapter: 'Money and Banking', year: 'CUET 2024', q: 'If Legal Reserve Ratio (LRR) is 20%, what is the value of the Money Multiplier?', options: ['5', '20', '0.2', '4'], ans: 0, exp: 'Money Multiplier = 1 / LRR = 1 / 0.20 = 5.' },
+  { id: 'eco-ma4', subject: 'economics', unit: 'Macro Economics', chapter: 'Money and Banking', year: 'CUET 2023', q: 'To curb excess demand (inflation) in the economy, the Reserve Bank of India (RBI) will:', options: ['Sell government securities in the open market', 'Reduce Cash Reserve Ratio (CRR)', 'Lower Repo Rate', 'Reduce Margin Requirements'], ans: 0, exp: 'Selling securities in Open Market Operations absorbs excess liquidity from commercial banks, reducing credit creation.' },
+
+  { id: 'eco-ma5', subject: 'economics', unit: 'Macro Economics', chapter: 'Determination of Income and Employment', year: 'CUET 2024', q: 'If Marginal Propensity to Save (MPS) is 0.25, an increase in investment of ₹200 crore will increase National Income by:', options: ['₹800 crore', '₹50 crore', '₹250 crore', '₹1,000 crore'], ans: 0, exp: 'Investment Multiplier (K) = 1 / MPS = 1 / 0.25 = 4. ΔY = K × ΔI = 4 × 200 = ₹800 crore.' },
+  { id: 'eco-ma6', subject: 'economics', unit: 'Macro Economics', chapter: 'Determination of Income and Employment', year: 'CUET 2023', q: 'At the break-even level of income where Consumption equals Income (C = Y):', options: ['APS = 0 and APC = 1', 'APS = 1 and APC = 0', 'MPC = 0', 'Savings are maximum'], ans: 0, exp: 'When C = Y, Saving S = 0. Thus APC = C/Y = 1 and APS = S/Y = 0.' },
+
+  { id: 'eco-ma7', subject: 'economics', unit: 'Macro Economics', chapter: 'Government Budget and the Economy', year: 'CUET 2024', q: 'Primary Deficit is equal to:', options: ['Fiscal Deficit minus Interest Payments', 'Revenue Deficit minus Interest Payments', 'Total Expenditure minus Total Receipts', 'Capital Expenditure minus Capital Receipts'], ans: 0, exp: 'Primary Deficit = Fiscal Deficit - Interest Payments; it reflects borrowing requirements excluding past debt interest.' },
+  { id: 'eco-ma8', subject: 'economics', unit: 'Macro Economics', chapter: 'Government Budget and the Economy', year: 'CUET 2023', q: 'Disinvestment of shares in a Public Sector Undertaking (PSU) is classified as:', options: ['Capital Receipt', 'Revenue Receipt', 'Capital Expenditure', 'Revenue Expenditure'], ans: 0, exp: 'Disinvestment reduces the government’s financial assets, making it a Non-Debt Creating Capital Receipt.' },
+
+  { id: 'eco-ma9', subject: 'economics', unit: 'Macro Economics', chapter: 'Balance of Payments & Foreign Exchange', year: 'CUET 2024', q: 'Foreign Direct Investment (FDI) by a Japanese automobile company in India is recorded on the:', options: ['Credit side of Capital Account of BoP', 'Debit side of Current Account of BoP', 'Credit side of Current Account of BoP', 'Debit side of Capital Account of BoP'], ans: 0, exp: 'FDI creates an asset/liability change and brings foreign exchange inflow into India, so it goes to Capital Account Credit.' },
+  { id: 'eco-ma10', subject: 'economics', unit: 'Macro Economics', chapter: 'Balance of Payments & Foreign Exchange', year: 'CUET 2023', q: 'Devaluation of domestic currency means:', options: ['Deliberate reduction in value of domestic currency by the government under fixed exchange rate', 'Fall in currency value due to market demand and supply', 'Rise in value of domestic currency by RBI', 'Abolition of foreign exchange reserves'], ans: 0, exp: 'Devaluation is an official policy action under a fixed exchange rate regime; market-driven fall is Depreciation.' },
+
+  // ================= ECONOMICS: INDIAN ECONOMIC DEVELOPMENT =================
+  { id: 'eco-i1', subject: 'economics', unit: 'Indian Economic Development', chapter: 'Development Experience (1947–90) & Economic Reforms 1991', year: 'CUET 2024', q: 'Arrange chronologically: (A) First Five-Year Plan (B) Opening of Suez Canal (C) New Economic Policy (LPG) (D) Great Divide Year of Demography:', options: ['B, D, A, C', 'D, B, A, C', 'B, A, D, C', 'A, B, D, C'], ans: 0, exp: 'Suez Canal (1869) -> Year of Great Divide (1921) -> First Five-Year Plan (1951) -> NEP Reforms (1991).' },
+  { id: 'eco-i2', subject: 'economics', unit: 'Indian Economic Development', chapter: 'Development Experience (1947–90) & Economic Reforms 1991', year: 'CUET 2023', q: 'Under the Industrial Policy Resolution 1956, industries were classified into how many schedules?', options: ['Three schedules', 'Two schedules', 'Four schedules', 'Five schedules'], ans: 0, exp: 'IPR 1956 divided industries into Schedule A (17 exclusively state-owned), Schedule B (12 progressively state-owned), and Schedule C (private sector).' },
+
+  { id: 'eco-i3', subject: 'economics', unit: 'Indian Economic Development', chapter: 'Current Challenges Facing Indian Economy', year: 'CUET 2024', q: 'Operation Flood (White Revolution) in India was spearheaded by:', options: ['Dr. Verghese Kurien', 'Dr. M.S. Swaminathan', 'P.C. Mahalanobis', 'V.K.R.V. Rao'], ans: 0, exp: 'Dr. Verghese Kurien led Operation Flood (1970) through NDDB/Amul, making India the largest milk producer.' },
+  { id: 'eco-i4', subject: 'economics', unit: 'Indian Economic Development', chapter: 'Current Challenges Facing Indian Economy', year: 'CUET 2023', q: 'Which apex body coordinates all institutions engaged in rural financing in India since 1982?', options: ['NABARD', 'SIDBI', 'EXIM Bank', 'SEBI'], ans: 0, exp: 'National Bank for Agriculture and Rural Development (NABARD) was set up in July 1982.' },
+
+  { id: 'eco-i5', subject: 'economics', unit: 'Indian Economic Development', chapter: 'Development Experience of India: A Comparison with Neighbours', year: 'CUET 2024', q: 'The Great Leap Forward (GLF) campaign initiated in China in 1958 aimed primarily at:', options: ['Massive industrialization of the country on a large scale', 'Introducing One-Child Policy', 'Joining the World Trade Organization', 'Privatizing agricultural land'], ans: 0, exp: 'GLF (1958) aimed at rapid industrialization, encouraging people to set up backyard steel furnaces and forming communes.' },
+  { id: 'eco-i6', subject: 'economics', unit: 'Indian Economic Development', chapter: 'Development Experience of India: A Comparison with Neighbours', year: 'CUET 2023', q: 'Among India, China, and Pakistan, which country initiated economic reforms earliest (in 1978)?', options: ['China', 'India', 'Pakistan', 'All three in 1991'], ans: 0, exp: 'China introduced reforms in 1978, Pakistan in 1988, and India in 1991.' },
+
+  // ================= BUSINESS STUDIES =================
+  { id: 'bst-1', subject: 'bst', chapter: 'Nature and Significance of Management', year: 'CUET 2024', q: 'Completing a task on time regardless of higher cost incurred indicates:', options: ['Effectiveness without Efficiency', 'Efficiency without Effectiveness', 'Both Effectiveness and Efficiency', 'Neither Effectiveness nor Efficiency'], ans: 0, exp: 'Effectiveness is achieving the end goal on time; Efficiency is doing it at minimum cost.' },
+  { id: 'bst-2', subject: 'bst', chapter: 'Nature and Significance of Management', year: 'CUET 2023', q: 'Which function of management is considered the essence of management because it binds all other functions together?', options: ['Coordination', 'Controlling', 'Directing', 'Staffing'], ans: 0, exp: 'Coordination is not a separate function but the essence of management present across planning, organising, staffing, directing, and controlling.' },
+
+  { id: 'bst-3', subject: 'bst', chapter: 'Principles of Management', year: 'CUET 2024', q: 'Which principle of Henri Fayol prevents dual subordination and confusion regarding orders?', options: ['Unity of Command', 'Unity of Direction', 'Scalar Chain', 'Esprit de Corps'], ans: 0, exp: 'Unity of Command states that each employee should receive orders from and be accountable to only one superior.' },
+  { id: 'bst-4', subject: 'bst', chapter: 'Principles of Management', year: 'CUET 2023', q: 'Gang Plank in Fayol’s Scalar Chain allows:', options: ['Direct horizontal communication between employees at the same level in emergencies', 'Top-down strict reporting only', 'Differential piece wage calculation', 'Functional foremanship'], ans: 0, exp: 'Gang Plank is a shorter route provided in the scalar chain for urgent direct communication between same-level employees.' },
+
+  { id: 'bst-5', subject: 'bst', chapter: 'Business Environment', year: 'CUET 2024', q: 'Increase in demand for organic foods and fitness trackers reflects which dimension of Business Environment?', options: ['Social Environment', 'Technological Environment', 'Legal Environment', 'Political Environment'], ans: 0, exp: 'Changing lifestyle habits, health consciousness, and social trends fall under the Social Environment.' },
+  { id: 'bst-6', subject: 'bst', chapter: 'Business Environment', year: 'CUET 2023', q: 'Statutory warning "Cigarette smoking is injurious to health" on cigarette packets relates to:', options: ['Legal Environment', 'Economic Environment', 'Social Environment', 'Technological Environment'], ans: 0, exp: 'Mandatory warnings mandated by government acts/regulations form part of the Legal Environment.' },
+
+  { id: 'bst-7', subject: 'bst', chapter: 'Planning', year: 'CUET 2024', q: 'Which type of plan prescribes the exact manner in which any work is to be performed (a single step of a procedure)?', options: ['Method', 'Policy', 'Rule', 'Strategy'], ans: 0, exp: 'A Method provides the prescribed way or manner in which a specific task has to be performed.' },
+  { id: 'bst-8', subject: 'bst', chapter: 'Planning', year: 'CUET 2023', q: 'Making assumptions about the future upon which plans are drawn is known as:', options: ['Developing Premises', 'Setting Objectives', 'Follow-up Action', 'Evaluating Alternatives'], ans: 0, exp: 'Planning premises are the base/assumptions about future conditions (demand, policy, prices) on which plans are built.' },
+
+  { id: 'bst-9', subject: 'bst', chapter: 'Organising', year: 'CUET 2024', q: 'Which element of delegation CANNOT be entirely passed on to a subordinate?', options: ['Accountability', 'Authority', 'Responsibility', 'All of the above'], ans: 0, exp: 'Accountability is absolute; a manager remains ultimately answerable even after delegating authority and responsibility.' },
+  { id: 'bst-10', subject: 'bst', chapter: 'Organising', year: 'CUET 2023', q: 'Divisional Structure is most suitable when an organization:', options: ['Produces a large variety of diversified product lines', 'Produces only one standardized product', 'Has a very small workforce', 'Wants lowest possible overhead cost'], ans: 0, exp: 'Divisional structure groups activities by product lines, ideal for multi-product diversified firms.' },
+
+  { id: 'bst-11', subject: 'bst', chapter: 'Staffing', year: 'CUET 2024', q: 'Vestibule training is an example of:', options: ['Off-the-job training', 'On-the-job training', 'Apprenticeship programme', 'Job rotation'], ans: 0, exp: 'In Vestibule training, employees learn on dummy/duplicate equipment away from the actual shop floor (off-the-job).' },
+  { id: 'bst-12', subject: 'bst', chapter: 'Staffing', year: 'CUET 2023', q: 'Which selection test measures an individual’s potential for learning new skills?', options: ['Aptitude Test', 'Trade Test', 'Personality Test', 'Interest Test'], ans: 0, exp: 'Aptitude test measures latent capacity to acquire new skills; Trade test measures existing skills.' },
+
+  { id: 'bst-13', subject: 'bst', chapter: 'Directing', year: 'CUET 2024', q: 'According to Maslow’s Need Hierarchy Theory, which need sits at the very top of the pyramid?', options: ['Self-Actualisation Needs', 'Esteem Needs', 'Affiliation/Belonging Needs', 'Safety/Security Needs'], ans: 0, exp: 'Order from bottom: Physiological -> Safety -> Affiliation -> Esteem -> Self-Actualisation.' },
+  { id: 'bst-14', subject: 'bst', chapter: 'Directing', year: 'CUET 2023', q: 'Informal communication network in an organization is also called:', options: ['Grapevine', 'Scalar Chain', 'Vertical Channel', 'Formal Wheel'], ans: 0, exp: 'Grapevine spreads informally across levels in all directions without following official hierarchy.' },
+
+  { id: 'bst-15', subject: 'bst', chapter: 'Controlling', year: 'CUET 2024', q: '"Management by Exception" implies that a manager should focus on:', options: ['Significant deviations that cross permissible limits', 'Every minor deviation in daily output', 'Only positive deviations', 'Eliminating planning completely'], ans: 0, exp: 'Management by Exception states that trying to control everything results in controlling nothing; only critical deviations require intervention.' },
+  { id: 'bst-16', subject: 'bst', chapter: 'Controlling', year: 'CUET 2023', q: 'Controlling is both backward-looking and forward-looking because:', options: ['It audits past performance and initiates corrective action for future plans', 'It eliminates planning', 'It applies only to top management', 'It ignores standards'], ans: 0, exp: 'Controlling measures past results against standards (backward) and feeds corrective improvements into future planning (forward).' },
+
+  { id: 'bst-17', subject: 'bst', chapter: 'Financial Management', year: 'CUET 2024', q: 'Higher use of debt in capital structure increases Return on Equity (ROE) only when:', options: ['Return on Investment (RoI) > Cost of Debt', 'Cost of Debt > Return on Investment (RoI)', 'Tax rate is zero', 'Interest Coverage Ratio is less than 1'], ans: 0, exp: 'Favourable financial leverage (Trading on Equity) occurs only when RoI exceeds the after-tax/pre-tax cost of debt.' },
+  { id: 'bst-18', subject: 'bst', chapter: 'Financial Management', year: 'CUET 2023', q: 'A company with high growth opportunities and huge expansion plans will generally declare:', options: ['Lower dividend', '100% dividend payout', 'Zero retained earnings', 'Bonus debentures only'], ans: 0, exp: 'Growth companies retain more earnings to finance positive-NPV projects, paying lower cash dividends.' },
+
+  { id: 'bst-19', subject: 'bst', chapter: 'Financial Markets', year: 'CUET 2024', q: 'Which money market instrument is used by commercial banks to maintain Cash Reserve Ratio (CRR) with other banks?', options: ['Call Money', 'Treasury Bill', 'Commercial Paper', 'Certificate of Deposit'], ans: 0, exp: 'Call Money is short-term inter-bank finance (1 to 15 days) used primarily to meet CRR requirements.' },
+  { id: 'bst-20', subject: 'bst', chapter: 'Financial Markets', year: 'CUET 2023', q: 'Treasury Bills (T-Bills) are issued by the Reserve Bank of India on behalf of:', options: ['Government of India', 'State Governments', 'SEBI', 'Commercial Banks'], ans: 0, exp: 'T-Bills are zero-coupon short-term instruments issued by RBI on behalf of the Central Government.' },
+
+  { id: 'bst-21', subject: 'bst', chapter: 'Marketing Management', year: 'CUET 2024', q: 'Which marketing management philosophy focuses on aggressive selling and promotional efforts to push products?', options: ['Selling Concept', 'Production Concept', 'Societal Marketing Concept', 'Product Concept'], ans: 0, exp: 'Selling concept assumes consumers will not buy enough unless persuaded through aggressive selling and promotion.' },
+  { id: 'bst-22', subject: 'bst', chapter: 'Marketing Management', year: 'CUET 2023', q: 'The four Ps of Marketing Mix suggested by McCarthy are:', options: ['Product, Price, Place, Promotion', 'Product, People, Process, Physical Evidence', 'Price, Packaging, Positioning, Profit', 'Planning, Pricing, Publicity, People'], ans: 0, exp: 'Product, Price, Place, and Promotion constitute the classic 4Ps of Marketing Mix.' },
+
+  { id: 'bst-23', subject: 'bst', chapter: 'Consumer Protection & Entrepreneurship', year: 'CUET 2024', q: 'Under the Consumer Protection Act 2019, the District Commission has jurisdiction where value of goods/services paid does not exceed:', options: ['₹50 lakh (or ₹1 crore per Act text)', '₹10 crore', '₹50 crore', '₹5 lakh'], ans: 0, exp: 'Per CPA 2019 rules (revised pecuniary rules: ₹50 lakh; original Act: ₹1 crore). State Commission covers above that up to ₹2 crore / ₹10 crore.' },
+  { id: 'bst-24', subject: 'bst', chapter: 'Consumer Protection & Entrepreneurship', year: 'CUET 2023', q: 'Hallmark certification mark is used to assure quality on:', options: ['Gold and silver jewellery', 'Agricultural produce', 'Electrical appliances', 'Processed food products'], ans: 0, exp: 'BIS Hallmark certifies purity of precious metals (gold/silver); AGMARK is for agricultural goods; FPO for processed foods.' },
+
+  // ================= ENGLISH =================
+  { id: 'eng-1', subject: 'english', chapter: 'Reading Comprehension (Factual & Literary)', year: 'CUET 2024', q: 'Passage: "Stoicism does not teach the suppression of emotion, but rather the domestication of unruly impulses through reason." What is the central idea?', options: ['Channeling impulses rationally rather than repressing feelings', 'Eliminating all human emotions completely', 'Ignoring rational judgment in daily life', 'Encouraging impulsive reactions'], ans: 0, exp: 'The passage explicitly contrasts "suppression" with "domestication... through reason."' },
+  { id: 'eng-2', subject: 'english', chapter: 'Reading Comprehension (Factual & Literary)', year: 'CUET 2023', q: 'In a passage describing an author’s style as "laconic," the author’s writing is:', options: ['Concise and using very few words', 'Overly verbose and repetitive', 'Melodramatic and sentimental', 'Ambiguous and disorganized'], ans: 0, exp: 'Laconic means brief, pithy, and using minimal words.' },
+
+  { id: 'eng-3', subject: 'english', chapter: 'Vocabulary: Synonyms, Antonyms & One-Word Substitution', year: 'CUET 2024', q: 'Choose the closest synonym of "EPHEMERAL":', options: ['Transient', 'Perpetual', 'Enduring', 'Monumental'], ans: 0, exp: 'Ephemeral means lasting for a very short time — synonymous with transient/fleeting.' },
+  { id: 'eng-4', subject: 'english', chapter: 'Vocabulary: Synonyms, Antonyms & One-Word Substitution', year: 'CUET 2023', q: 'One-word substitution for "A person who is indifferent to pleasure or pain":', options: ['Stoic', 'Cynic', 'Epicurean', 'Altruist'], ans: 0, exp: 'A Stoic endures pain and hardship without showing feelings or complaining.' },
+
+  { id: 'eng-5', subject: 'english', chapter: 'Idioms, Phrases & Phrasal Verbs', year: 'CUET 2024', q: 'What does the idiom "To burn the midnight oil" mean?', options: ['To work or study late into the night', 'To waste valuable resources', 'To start a heated argument', 'To retire early from work'], ans: 0, exp: 'Burning the midnight oil means reading or working late into the night.' },
+  { id: 'eng-6', subject: 'english', chapter: 'Idioms, Phrases & Phrasal Verbs', year: 'CUET 2023', q: 'Select the correct phrasal verb: "The match was ____ due to torrential rain."', options: ['called off', 'called on', 'called out', 'called in'], ans: 0, exp: '"Call off" means to cancel an event.' },
+
+  { id: 'eng-7', subject: 'english', chapter: 'Grammar: Tenses, Modals, Active-Passive & Narration', year: 'CUET 2024', q: 'Identify the correct sentence:', options: ['Neither the captain nor the players were present.', 'Neither the captain nor the players was present.', 'Neither the captain or the players were present.', 'Neither the captain nor the players has been present.'], ans: 0, exp: 'With "Neither...nor", the verb agrees with the nearer subject ("players" -> plural -> "were").' },
+  { id: 'eng-8', subject: 'english', chapter: 'Grammar: Tenses, Modals, Active-Passive & Narration', year: 'CUET 2023', q: 'Change to Passive Voice: "Someone has stolen my wallet."', options: ['My wallet has been stolen.', 'My wallet was stolen by someone.', 'My wallet had been stolen.', 'My wallet is being stolen.'], ans: 0, exp: 'Present perfect active ("has stolen") becomes present perfect passive ("has been stolen"); vague agent "someone" is omitted.' },
+
+  { id: 'eng-9', subject: 'english', chapter: 'Para Jumbles & Sentence Rearrangement', year: 'CUET 2024', q: 'Rearrange: (P) true discipline (Q) rather than (R) stems from quiet consistency (S) loud bursts of motivation:', options: ['P R Q S', 'Q S P R', 'R P Q S', 'P Q S R'], ans: 0, exp: '"True discipline (P) stems from quiet consistency (R) rather than (Q) loud bursts of motivation (S)."' },
+  { id: 'eng-10', subject: 'english', chapter: 'Para Jumbles & Sentence Rearrangement', year: 'CUET 2023', q: 'Rearrange: (A) before judging others (B) one must (C) examine one’s own flaws (D) with complete honesty:', options: ['B C D A', 'A B C D', 'C D B A', 'B D A C'], ans: 0, exp: '"One must (B) examine one’s own flaws (C) with complete honesty (D) before judging others (A)."' },
+
+  { id: 'eng-11', subject: 'english', chapter: 'Figures of Speech & Literary Devices', year: 'CUET 2024', q: 'Identify the figure of speech in: "The silence was deafening."', options: ['Oxymoron', 'Simile', 'Personification', 'Alliteration'], ans: 0, exp: 'Oxymoron juxtaposes two contradictory terms ("silence" and "deafening") together.' },
+  { id: 'eng-12', subject: 'english', chapter: 'Figures of Speech & Literary Devices', year: 'CUET 2023', q: 'Which figure of speech is used in: "All the world’s a stage, and all the men and women merely players"?', options: ['Metaphor', 'Simile', 'Hyperbole', 'Onomatopoeia'], ans: 0, exp: 'It makes an implicit comparison between the world and a stage without using "like" or "as".' },
+
+  // ================= COMPUTER SCIENCE =================
+  { id: 'cs-1', subject: 'cs', chapter: 'Exception & File Handling in Python', year: 'CUET 2024', q: 'In Python, which block executes regardless of whether an exception occurred in the try block or not?', options: ['finally', 'except', 'else', 'assert'], ans: 0, exp: 'The finally block is always executed before leaving the try-except statement, typically for resource cleanup.' },
+  { id: 'cs-2', subject: 'cs', chapter: 'Exception & File Handling in Python', year: 'CUET 2023', q: 'Which file mode opens a binary file for both reading and writing without truncating existing content?', options: ['rb+', 'wb+', 'ab', 'r+'], ans: 0, exp: '"rb+" opens a binary file for both reading and writing with the file pointer at the beginning.' },
+  { id: 'cs-3', subject: 'cs', chapter: 'Exception & File Handling in Python', year: 'CUET 2024', q: 'Which module in Python is used for serializing and deserializing Python objects into binary files?', options: ['pickle', 'csv', 'os', 'sys'], ans: 0, exp: 'The pickle module provides dump() and load() for binary serialization.' },
+
+  { id: 'cs-4', subject: 'cs', chapter: 'Database Concepts & Structured Query Language (SQL)', year: 'CUET 2024', q: 'Which SQL clause is used to filter groups created by the GROUP BY clause?', options: ['HAVING', 'WHERE', 'ORDER BY', 'DISTINCT'], ans: 0, exp: 'WHERE filters individual rows before grouping; HAVING filters aggregated groups after GROUP BY.' },
+  { id: 'cs-5', subject: 'cs', chapter: 'Database Concepts & Structured Query Language (SQL)', year: 'CUET 2023', q: 'In relational algebra/DBMS, the number of attributes (columns) in a relation is called its:', options: ['Degree', 'Cardinality', 'Domain', 'Tuple'], ans: 0, exp: 'Degree = number of columns/attributes; Cardinality = number of rows/tuples.' },
+  { id: 'cs-6', subject: 'cs', chapter: 'Database Concepts & Structured Query Language (SQL)', year: 'CUET 2024', q: 'What does COUNT(*) return in SQL if a table has 5 rows and 2 rows contain NULL in a column?', options: ['5', '3', '2', 'NULL'], ans: 0, exp: 'COUNT(*) counts all rows including NULLs, whereas COUNT(column_name) ignores NULL values.' },
+
+  { id: 'cs-7', subject: 'cs', chapter: 'Data Structures: Stack & Queue', year: 'CUET 2024', q: 'Evaluate the postfix expression: 6 2 3 + - 8 2 / *', options: ['4', '12', '8', '2'], ans: 0, exp: '2+3=5 -> 6-5=1 -> 8/2=4 -> 1*4 = 4.' },
+  { id: 'cs-8', subject: 'cs', chapter: 'Data Structures: Stack & Queue', year: 'CUET 2023', q: 'A Stack follows which principle for insertion and deletion?', options: ['LIFO (Last In First Out)', 'FIFO (First In First Out)', 'LILO', 'Random Access'], ans: 0, exp: 'Both push and pop happen at the TOP end of the stack (LIFO).' },
+
+  { id: 'cs-9', subject: 'cs', chapter: 'Searching & Sorting Algorithms', year: 'CUET 2024', q: 'What is the worst-case time complexity of Binary Search on a sorted array of n elements?', options: ['O(log n)', 'O(n)', 'O(n²)', 'O(1)'], ans: 0, exp: 'Binary search halves the search space at every comparison, giving O(log₂ n).' },
+  { id: 'cs-10', subject: 'cs', chapter: 'Searching & Sorting Algorithms', year: 'CUET 2023', q: 'Which sorting algorithm repeatedly swaps adjacent elements if they are in the wrong order?', options: ['Bubble Sort', 'Selection Sort', 'Merge Sort', 'Heap Sort'], ans: 0, exp: 'Bubble sort compares and swaps adjacent elements in passes.' },
+
+  { id: 'cs-11', subject: 'cs', chapter: 'Computer Networks & Data Communication', year: 'CUET 2024', q: 'Which networking device operates at the Network Layer (Layer 3) and forwards data packets between different networks using IP addresses?', options: ['Router', 'Switch', 'Hub', 'Repeater'], ans: 0, exp: 'Routers connect distinct networks and route packets using logical IP addresses.' },
+  { id: 'cs-12', subject: 'cs', chapter: 'Computer Networks & Data Communication', year: 'CUET 2023', q: 'Which protocol is used for sending emails from a client to a mail server?', options: ['SMTP', 'POP3', 'FTP', 'HTTP'], ans: 0, exp: 'Simple Mail Transfer Protocol (SMTP) handles outgoing email transmission; POP3/IMAP retrieve emails.' },
+
+  { id: 'cs-13', subject: 'cs', chapter: 'Security Aspects & Web Technologies', year: 'CUET 2024', q: 'Which malware disguises itself as legitimate software to trick users into installing it?', options: ['Trojan Horse', 'Worm', 'Ransomware', 'Adware'], ans: 0, exp: 'A Trojan appears harmless/useful while hiding malicious payloads; unlike worms, it does not self-replicate.' },
+  { id: 'cs-14', subject: 'cs', chapter: 'Security Aspects & Web Technologies', year: 'CUET 2023', q: 'HTTPS secures web communication by combining HTTP with:', options: ['SSL/TLS encryption', 'FTP tunneling', 'Telnet', 'ARP'], ans: 0, exp: 'HTTPS uses Transport Layer Security (TLS/SSL) to encrypt HTTP traffic.' }
+];
+
+// ============================================================================
+// 2. STATE MANAGEMENT (LOCALSTORAGE)
+// ============================================================================
+const STORAGE_KEY = 'cuetpulse_v3_state';
+let appState = {
+  currentView: 'home',
+  ecoUnitFilter: 'All',
+  solvedMap: {}, // { qId: { correct: boolean, chosen: number, timestamp: number } }
+  sessions: [],  // [{ title, subject, score, total, accuracy, date }]
+  customQuestions: [],
+  savedPlaylists: [
+    { name: 'Lofi Girl — Study Beats', url: 'https://open.spotify.com/embed/playlist/37i9dQZF1DWWQRwui0ExPn?utm_source=generator&theme=0', type: 'spotify' }
+  ],
+  spotifyClientId: '',
+  spotifyToken: null
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      appState = { ...appState, ...parsed };
+    }
+  } catch (e) { console.error(e); }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  } catch (e) { console.error(e); }
+}
+
+function getAllQuestions() {
+  return [...BASE_QUESTIONS, ...(appState.customQuestions || [])];
+}
+
+// ============================================================================
+// 3. NAVIGATION & RENDERING
+// ============================================================================
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  sb.classList.toggle('-translate-x-full');
+}
+
+function navigate(view) {
+  appState.currentView = view;
+  saveState();
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.classList.remove('bg-zinc-900/90', 'text-zinc-200', 'border', 'border-zinc-800');
+    btn.classList.add('text-zinc-400');
+  });
+  const activeBtn = document.getElementById('nav-' + view);
+  if (activeBtn) {
+    activeBtn.classList.add('bg-zinc-900/90', 'text-zinc-200', 'border', 'border-zinc-800');
+    activeBtn.classList.remove('text-zinc-400');
+  }
+
+  // Close mobile sidebar if open
+  const sb = document.getElementById('sidebar');
+  if (!sb.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+    sb.classList.add('-translate-x-full');
+  }
+
+  renderCurrentView();
+}
+
+function renderCurrentView() {
+  updateSidebarCounters();
+  const container = document.getElementById('view-container');
+  if (appState.currentView === 'home') {
+    container.innerHTML = renderHomeDashboard();
+  } else {
+    container.innerHTML = renderSubjectWorkspace(appState.currentView);
+  }
+}
+
+function updateSidebarCounters() {
+  const solvedCount = Object.keys(appState.solvedMap).length;
+  const el = document.getElementById('nav-home-count');
+  if (el) el.textContent = solvedCount;
+}
+
+function getStats() {
+  const all = getAllQuestions();
+  const solvedIds = Object.keys(appState.solvedMap);
+  const totalSolved = solvedIds.length;
+  const totalCorrect = solvedIds.filter(id => appState.solvedMap[id]?.correct).length;
+  const accuracy = totalSolved > 0 ? Math.round((totalCorrect / totalSolved) * 100) : 0;
+
+  const chaptersSet = new Set();
+  all.forEach(q => chaptersSet.add(q.subject + '::' + q.chapter));
+  const touchedChapters = new Set();
+  solvedIds.forEach(id => {
+    const q = all.find(item => item.id === id);
+    if (q) touchedChapters.add(q.subject + '::' + q.chapter);
+  });
+
+  return {
+    totalQuestions: all.length,
+    totalSolved,
+    totalCorrect,
+    accuracy,
+    totalChapters: chaptersSet.size,
+    touchedChapters: touchedChapters.size
+  };
+}
+
+function renderHomeDashboard() {
+  const stats = getStats();
+  const all = getAllQuestions();
+
+  const subjectsList = [
+    { key: 'accountancy', label: 'Accountancy', code: '301' },
+    { key: 'economics', label: 'Economics (Micro · Macro · IED)', code: '309' },
+    { key: 'bst', label: 'Business Studies', code: '305' },
+    { key: 'english', label: 'English Language', code: '101' },
+    { key: 'cs', label: 'Computer Science', code: '308' }
+  ];
+
+  const subjectCardsHtml = subjectsList.map(s => {
+    const qs = all.filter(q => q.subject === s.key);
+    const solved = qs.filter(q => appState.solvedMap[q.id]).length;
+    const pct = qs.length ? Math.round((solved / qs.length) * 100) : 0;
+    return `
+      <div onclick="navigate('${s.key}')" class="card-surface card-surface-hover p-4 cursor-pointer transition flex flex-col justify-between gap-3">
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="text-xs font-medium text-zinc-100">${s.label}</div>
+            <div class="text-[11px] text-zinc-500 mt-0.5">${qs.length} Chapter PYQs</div>
+          </div>
+          <span class="font-mono-code text-[11px] text-zinc-500 bg-zinc-900 px-2 py-0.5 rounded border hairline">${s.code}</span>
+        </div>
+        <div>
+          <div class="flex justify-between text-[11px] text-zinc-400 mb-1.5">
+            <span>${solved}/${qs.length} solved</span>
+            <span class="font-mono-code">${pct}%</span>
+          </div>
+          <div class="w-full h-1.5 bg-zinc-900 rounded-full overflow-hidden">
+            <div class="h-full bg-indigo-500 rounded-full" style="width:${pct}%"></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Priority queue: chapters with 0 solved questions
+  const priorityChapters = [];
+  Object.keys(SUBJECT_META).forEach(subKey => {
+    const meta = SUBJECT_META[subKey];
+    if (subKey === 'economics') {
+      Object.entries(meta.units).forEach(([unitName, chList]) => {
+        chList.forEach(ch => {
+          const chQs = all.filter(q => q.subject === subKey && q.chapter === ch);
+          const solved = chQs.filter(q => appState.solvedMap[q.id]).length;
+          if (solved < chQs.length) {
+            priorityChapters.push({ subKey, subName: unitName, chapter: ch, count: chQs.length, solved });
+          }
+        });
+      });
+    } else {
+      meta.chapters.forEach(ch => {
+        const chQs = all.filter(q => q.subject === subKey && q.chapter === ch);
+        const solved = chQs.filter(q => appState.solvedMap[q.id]).length;
+        if (solved < chQs.length) {
+          priorityChapters.push({ subKey, subName: meta.name, chapter: ch, count: chQs.length, solved });
+        }
+      });
+    }
+  });
+
+  const queueHtml = priorityChapters.slice(0, 5).map(item => `
+    <div class="flex items-center justify-between py-2.5 border-b hairline last:border-none gap-3">
+      <div class="min-w-0">
+        <div class="text-xs font-medium text-zinc-200 truncate">${item.chapter}</div>
+        <div class="text-[11px] text-zinc-500">${item.subName} · ${item.solved}/${item.count} done</div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="startSession('${item.subKey}', '${escapeQuotes(item.chapter)}', 'practice')" class="px-2.5 py-1 rounded-md bg-zinc-900 hover:bg-zinc-800 border hairline text-[11px] text-zinc-200">Practice</button>
+        <button onclick="startSession('${item.subKey}', '${escapeQuotes(item.chapter)}', 'mock')" class="px-2.5 py-1 rounded-md bg-indigo-600/90 hover:bg-indigo-500 text-[11px] text-white">Mock</button>
+      </div>
+    </div>
+  `).join('');
+
+  const sessionsHtml = appState.sessions.length
+    ? appState.sessions.slice(-5).reverse().map(s => `
+        <div class="flex items-center justify-between py-2.5 border-b hairline last:border-none text-xs">
+          <div>
+            <div class="text-zinc-200 font-medium">${s.title}</div>
+            <div class="text-[11px] text-zinc-500">${s.date}</div>
+          </div>
+          <div class="text-right font-mono-code">
+            <div class="text-zinc-200">${s.score} pts</div>
+            <div class="text-[11px] text-zinc-500">${s.accuracy}% acc</div>
+          </div>
+        </div>
+      `).join('')
+    : `<div class="py-8 text-center text-xs text-zinc-500">No mock sessions recorded yet. Pick any chapter to begin.</div>`;
+
+  return `
+    <div class="space-y-8">
+      <!-- Header -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b hairline pb-5">
+        <div>
+          <h1 class="text-xl font-semibold tracking-tight text-zinc-100">Home Dashboard</h1>
+          <p class="text-xs text-zinc-500 mt-1">Minimalist chapter-wise CUET PYQ & CBT mock workspace.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="startFullMixedMock()" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition">Quick 15-Q Mixed Mock</button>
+        </div>
+      </div>
+
+      <!-- 4 Clean Metric Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="card-surface p-4">
+          <div class="text-[11px] text-zinc-500">PYQs Solved</div>
+          <div class="text-2xl font-semibold font-mono-code text-zinc-100 mt-1">${stats.totalSolved}<span class="text-xs text-zinc-600 font-normal">/${stats.totalQuestions}</span></div>
+        </div>
+        <div class="card-surface p-4">
+          <div class="text-[11px] text-zinc-500">Overall Accuracy</div>
+          <div class="text-2xl font-semibold font-mono-code text-emerald-400 mt-1">${stats.accuracy}%</div>
+        </div>
+        <div class="card-surface p-4">
+          <div class="text-[11px] text-zinc-500">Chapters Active</div>
+          <div class="text-2xl font-semibold font-mono-code text-zinc-100 mt-1">${stats.touchedChapters}<span class="text-xs text-zinc-600 font-normal">/${stats.totalChapters}</span></div>
+        </div>
+        <div class="card-surface p-4">
+          <div class="text-[11px] text-zinc-500">Mocks Completed</div>
+          <div class="text-2xl font-semibold font-mono-code text-indigo-400 mt-1">${appState.sessions.length}</div>
+        </div>
+      </div>
+
+      <!-- Subject Overview Grid -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Your 5 Subjects</h2>
+          <span class="text-[11px] text-zinc-500">Select a subject to view all chapters</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          ${subjectCardsHtml}
+        </div>
+      </div>
+
+      <!-- Bottom Split: Next Up Queue & Recent Mocks -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="card-surface p-4">
+          <div class="flex items-center justify-between pb-2 mb-1 border-b hairline">
+            <h3 class="text-xs font-semibold text-zinc-200">Next Chapter PYQs</h3>
+            <span class="text-[11px] text-zinc-500">Unfinished</span>
+          </div>
+          <div>${queueHtml || '<div class="py-6 text-center text-xs text-zinc-500">All chapters completed! Import more PYQs anytime.</div>'}</div>
+        </div>
+
+        <div class="card-surface p-4">
+          <div class="flex items-center justify-between pb-2 mb-1 border-b hairline">
+            <h3 class="text-xs font-semibold text-zinc-200">Recent Sessions</h3>
+            <span class="text-[11px] text-zinc-500">+5 / -1 Scoring</span>
+          </div>
+          <div>${sessionsHtml}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function setEcoUnitFilter(unit) {
+  appState.ecoUnitFilter = unit;
+  renderCurrentView();
+}
+
+function renderSubjectWorkspace(subKey) {
+  const meta = SUBJECT_META[subKey];
+  const all = getAllQuestions().filter(q => q.subject === subKey);
+  const solvedCount = all.filter(q => appState.solvedMap[q.id]).length;
+
+  let ecoTabsHtml = '';
+  let chaptersToDisplay = [];
+
+  if (subKey === 'economics') {
+    const units = ['All', 'Micro Economics', 'Macro Economics', 'Indian Economic Development'];
+    ecoTabsHtml = `
+      <div class="flex flex-wrap gap-1.5 pt-2">
+        ${units.map(u => {
+          const active = appState.ecoUnitFilter === u;
+          const unitQs = u === 'All' ? all : all.filter(q => q.unit === u);
+          return `<button onclick="setEcoUnitFilter('${u}')" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition ${active ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-[#111114] hairline text-zinc-400 hover:text-zinc-200'}">${u} <span class="font-mono-code text-[10px] opacity-75 ml-1">${unitQs.length}</span></button>`;
+        }).join('')}
+      </div>
+    `;
+
+    Object.entries(meta.units).forEach(([unitName, chList]) => {
+      if (appState.ecoUnitFilter === 'All' || appState.ecoUnitFilter === unitName) {
+        chList.forEach(ch => chaptersToDisplay.push({ chapter: ch, unit: unitName }));
+      }
+    });
+  } else {
+    meta.chapters.forEach(ch => chaptersToDisplay.push({ chapter: ch, unit: null }));
+  }
+
+  const chapterRowsHtml = chaptersToDisplay.map((item, idx) => {
+    const chQs = all.filter(q => q.chapter === item.chapter);
+    const chSolved = chQs.filter(q => appState.solvedMap[q.id]).length;
+    const chCorrect = chQs.filter(q => appState.solvedMap[q.id]?.correct).length;
+    const acc = chSolved ? Math.round((chCorrect / chSolved) * 100) : null;
+
+    return `
+      <div class="card-surface card-surface-hover p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition">
+        <div class="space-y-1 min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-mono-code text-[11px] text-zinc-500">CH ${String(idx + 1).padStart(2, '0')}</span>
+            ${item.unit ? `<span class="text-[10px] px-2 py-0.5 rounded bg-zinc-900 border hairline text-zinc-400">${item.unit}</span>` : ''}
+          </div>
+          <div class="text-sm font-medium text-zinc-100">${item.chapter}</div>
+          <div class="text-[11px] text-zinc-500 font-mono-code">
+            ${chQs.length} PYQs · ${chSolved}/${chQs.length} solved ${acc !== null ? `· ${acc}% accuracy` : ''}
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="startSession('${subKey}', '${escapeQuotes(item.chapter)}', 'practice')" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border hairline text-xs font-medium text-zinc-200 transition">Practice PYQs</button>
+          <button onclick="startSession('${subKey}', '${escapeQuotes(item.chapter)}', 'mock')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white transition">Timed Mock</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="space-y-6">
+      <!-- Subject Header -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b hairline pb-5">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-mono-code text-xs text-indigo-400">CODE ${meta.code}</span>
+            <span class="text-zinc-600">•</span>
+            <span class="text-xs text-zinc-500">${solvedCount}/${all.length} PYQs Solved</span>
+          </div>
+          <h1 class="text-xl font-semibold tracking-tight text-zinc-100 mt-1">${meta.name}</h1>
+          <p class="text-xs text-zinc-500 mt-0.5">${meta.subtitle}</p>
+          ${ecoTabsHtml}
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="startSubjectMock('${subKey}')" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition">Full ${meta.name} Mock</button>
+        </div>
+      </div>
+
+      <!-- Chapter List -->
+      <div class="space-y-2.5">
+        ${chapterRowsHtml}
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================================
+// 4. PRACTICE & TIMED CBT MOCK ENGINE
+// ============================================================================
+let activeExam = null;
+let examTimerInterval = null;
+
+function startSession(subKey, chapter, mode) {
+  const qs = getAllQuestions().filter(q => q.subject === subKey && q.chapter === chapter);
+  if (!qs.length) return alert('No questions found for this chapter yet.');
+  launchExamEngine({
+    title: `${chapter} (${mode === 'practice' ? 'Practice' : 'Timed Mock'})`,
+    subject: subKey,
+    mode,
+    questions: qs,
+    durationSec: qs.length * 60
+  });
+}
+
+function startSubjectMock(subKey) {
+  let qs = getAllQuestions().filter(q => q.subject === subKey);
+  if (subKey === 'economics' && appState.ecoUnitFilter !== 'All') {
+    qs = qs.filter(q => q.unit === appState.ecoUnitFilter);
+  }
+  launchExamEngine({
+    title: `${SUBJECT_META[subKey].name} Full Mock`,
+    subject: subKey,
+    mode: 'mock',
+    questions: qs,
+    durationSec: Math.min(45 * 60, qs.length * 60)
+  });
+}
+
+function startFullMixedMock() {
+  const all = [...getAllQuestions()].sort(() => Math.random() - 0.5).slice(0, 15);
+  launchExamEngine({
+    title: 'CUET Mixed 5-Subject Sprint (15 Qs)',
+    subject: 'mixed',
+    mode: 'mock',
+    questions: all,
+    durationSec: 15 * 60
+  });
+}
+
+function launchExamEngine({ title, subject, mode, questions, durationSec }) {
+  clearInterval(examTimerInterval);
+  activeExam = {
+    title,
+    subject,
+    mode,
+    questions,
+    currentIdx: 0,
+    answers: {}, // { idx: optionIndex }
+    marked: {},  // { idx: true }
+    checked: {}, // { idx: true } for practice mode
+    remainingSec: durationSec,
+    submitted: false
+  };
+
+  if (mode === 'mock') {
+    examTimerInterval = setInterval(() => {
+      if (!activeExam || activeExam.submitted) return clearInterval(examTimerInterval);
+      activeExam.remainingSec--;
+      const timerEl = document.getElementById('exam-timer');
+      if (timerEl) timerEl.textContent = formatTime(activeExam.remainingSec);
+      if (activeExam.remainingSec <= 0) {
+        submitExam();
+      }
+    }, 1000);
+  }
+
+  renderExamScreen();
+}
+
+function renderExamScreen() {
+  if (!activeExam) return;
+  const container = document.getElementById('view-container');
+  const q = activeExam.questions[activeExam.currentIdx];
+  const chosen = activeExam.answers[activeExam.currentIdx];
+  const isPractice = activeExam.mode === 'practice';
+  const isChecked = activeExam.checked[activeExam.currentIdx] || activeExam.submitted;
+
+  if (activeExam.submitted) {
+    renderExamResults();
+    return;
+  }
+
+  const optionsHtml = q.options.map((opt, idx) => {
+    let cls = 'bg-[#111114] border-zinc-800 text-zinc-200 hover:border-zinc-600';
+    if (isChecked) {
+      if (idx === q.ans) {
+        cls = 'bg-emerald-500/15 border-emerald-500/50 text-emerald-200';
+      } else if (chosen === idx && idx !== q.ans) {
+        cls = 'bg-rose-500/15 border-rose-500/50 text-rose-200';
+      }
+    } else if (chosen === idx) {
+      cls = 'bg-indigo-500/15 border-indigo-500 text-indigo-200';
+    }
+
+    return `
+      <button onclick="selectOption(${idx})" class="w-full text-left p-3.5 rounded-xl border transition flex items-start gap-3 ${cls}">
+        <span class="font-mono-code text-xs px-2 py-0.5 rounded bg-zinc-900 border hairline text-zinc-400 shrink-0">${String.fromCharCode(65 + idx)}</span>
+        <span class="text-xs sm:text-sm leading-relaxed">${opt}</span>
+      </button>
+    `;
+  }).join('');
+
+  const paletteHtml = activeExam.questions.map((_, idx) => {
+    const hasAns = activeExam.answers[idx] !== undefined;
+    const isMarked = activeExam.marked[idx];
+    const isCur = idx === activeExam.currentIdx;
+    let bg = 'bg-zinc-900 text-zinc-400 border-zinc-800';
+    if (isMarked) bg = 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+    else if (hasAns) bg = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+    if (isCur) bg += ' ring-2 ring-indigo-500';
+    return `<button onclick="jumpToQuestion(${idx})" class="w-8 h-8 rounded-lg border text-xs font-mono-code ${bg}">${idx + 1}</button>`;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="space-y-5">
+      <!-- Top Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b hairline pb-4">
+        <div>
+          <div class="text-[11px] font-mono-code text-indigo-400">${q.year || 'CUET PYQ'} · ${q.chapter}</div>
+          <h2 class="text-sm font-semibold text-zinc-100 mt-0.5">${activeExam.title}</h2>
+        </div>
+        <div class="flex items-center gap-2.5">
+          ${!isPractice ? `<div id="exam-timer" class="font-mono-code text-xs px-3 py-1.5 rounded-lg bg-zinc-900 border hairline text-zinc-200">${formatTime(activeExam.remainingSec)}</div>` : ''}
+          <button onclick="exitExam()" class="px-3 py-1.5 rounded-lg border hairline text-xs text-zinc-400 hover:text-zinc-200">Exit</button>
+          <button onclick="submitExam()" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium">Finish & Score</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Question Card -->
+        <div class="lg:col-span-2 card-surface p-5 space-y-5">
+          <div class="flex items-center justify-between text-xs text-zinc-500 font-mono-code">
+            <span>Question ${activeExam.currentIdx + 1} of ${activeExam.questions.length}</span>
+            <span>+5 / -1</span>
+          </div>
+
+          <div class="text-sm sm:text-base font-medium text-zinc-100 leading-relaxed">${q.q}</div>
+
+          <div class="space-y-2.5">${optionsHtml}</div>
+
+          ${isChecked ? `
+            <div class="p-3.5 rounded-xl bg-[#0D0D11] border hairline space-y-1">
+              <div class="text-[11px] font-semibold text-indigo-400">Explanation</div>
+              <p class="text-xs text-zinc-300 leading-relaxed">${q.exp || 'Correct option highlighted above.'}</p>
+            </div>
+          ` : ''}
+
+          <!-- Controls -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t hairline">
+            <div class="flex items-center gap-2">
+              <button onclick="clearResponse()" class="px-3 py-1.5 rounded-lg border hairline text-xs text-zinc-400 hover:text-zinc-200">Clear</button>
+              <button onclick="toggleMarkReview()" class="px-3 py-1.5 rounded-lg border hairline text-xs text-amber-300 hover:bg-amber-500/10">Mark Review</button>
+            </div>
+            <div class="flex items-center gap-2">
+              ${isPractice && chosen !== undefined && !isChecked ? `<button onclick="checkPracticeAnswer()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium">Check Answer</button>` : ''}
+              <button onclick="prevQuestion()" class="px-3 py-1.5 rounded-lg bg-zinc-900 border hairline text-xs text-zinc-300">Prev</button>
+              <button onclick="nextQuestion()" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium">Save & Next</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Palette -->
+        <div class="card-surface p-4 space-y-4 h-fit">
+          <div class="text-xs font-semibold text-zinc-200">Question Palette</div>
+          <div class="flex flex-wrap gap-2">${paletteHtml}</div>
+          <div class="pt-3 border-t hairline space-y-1.5 text-[11px] text-zinc-500">
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded bg-emerald-500/30 border border-emerald-500/50"></span> Answered</div>
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded bg-amber-500/30 border border-amber-500/50"></span> Marked for Review</div>
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded bg-zinc-900 border border-zinc-800"></span> Unattempted</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function selectOption(idx) {
+  if (activeExam.mode === 'practice' && activeExam.checked[activeExam.currentIdx]) return;
+  activeExam.answers[activeExam.currentIdx] = idx;
+  renderExamScreen();
+}
+
+function checkPracticeAnswer() {
+  activeExam.checked[activeExam.currentIdx] = true;
+  renderExamScreen();
+}
+
+function clearResponse() {
+  delete activeExam.answers[activeExam.currentIdx];
+  delete activeExam.checked[activeExam.currentIdx];
+  renderExamScreen();
+}
+
+function toggleMarkReview() {
+  activeExam.marked[activeExam.currentIdx] = !activeExam.marked[activeExam.currentIdx];
+  renderExamScreen();
+}
+
+function jumpToQuestion(idx) {
+  activeExam.currentIdx = idx;
+  renderExamScreen();
+}
+
+function prevQuestion() {
+  if (activeExam.currentIdx > 0) {
+    activeExam.currentIdx--;
+    renderExamScreen();
+  }
+}
+
+function nextQuestion() {
+  if (activeExam.currentIdx < activeExam.questions.length - 1) {
+    activeExam.currentIdx++;
+    renderExamScreen();
+  } else {
+    submitExam();
+  }
+}
+
+function submitExam() {
+  clearInterval(examTimerInterval);
+  activeExam.submitted = true;
+
+  let correct = 0, wrong = 0, unattempted = 0;
+  activeExam.questions.forEach((q, idx) => {
+    const chosen = activeExam.answers[idx];
+    if (chosen === undefined) {
+      unattempted++;
+    } else if (chosen === q.ans) {
+      correct++;
+      appState.solvedMap[q.id] = { correct: true, chosen, timestamp: Date.now() };
+    } else {
+      wrong++;
+      appState.solvedMap[q.id] = { correct: false, chosen, timestamp: Date.now() };
+    }
+  });
+
+  const score = (correct * 5) - (wrong * 1);
+  const attempted = correct + wrong;
+  const accuracy = attempted ? Math.round((correct / attempted) * 100) : 0;
+
+  appState.sessions.push({
+    title: activeExam.title,
+    subject: activeExam.subject,
+    score,
+    total: activeExam.questions.length * 5,
+    accuracy,
+    date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+  });
+
+  saveState();
+  updateSidebarCounters();
+  renderExamResults({ correct, wrong, unattempted, score, accuracy });
+}
+
+function renderExamResults(summary) {
+  const container = document.getElementById('view-container');
+  const reviewHtml = activeExam.questions.map((q, idx) => {
+    const chosen = activeExam.answers[idx];
+    const isRight = chosen === q.ans;
+    const statusBadge = chosen === undefined
+      ? '<span class="text-zinc-500">Unattempted</span>'
+      : isRight
+        ? '<span class="text-emerald-400">Correct (+5)</span>'
+        : '<span class="text-rose-400">Incorrect (-1)</span>';
+
+    return `
+      <div class="p-4 rounded-xl bg-[#111114] border hairline space-y-2">
+        <div class="flex items-center justify-between text-xs font-mono-code">
+          <span class="text-zinc-400">Q${idx + 1} · ${q.year || 'PYQ'}</span>
+          ${statusBadge}
+        </div>
+        <div class="text-xs sm:text-sm text-zinc-100 font-medium">${q.q}</div>
+        <div class="text-xs text-zinc-400">
+          Your Answer: <span class="text-zinc-200">${chosen !== undefined ? q.options[chosen] : '—'}</span> ·
+          Correct: <span class="text-emerald-400">${q.options[q.ans]}</span>
+        </div>
+        <div class="text-[11px] text-zinc-500 pt-1 border-t hairline">${q.exp}</div>
+      </div>
+    `;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="space-y-6">
+      <div class="flex items-center justify-between border-b hairline pb-4">
+        <div>
+          <h1 class="text-lg font-semibold text-zinc-100">Session Scorecard</h1>
+          <p class="text-xs text-zinc-500">${activeExam.title}</p>
+        </div>
+        <button onclick="exitExam()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium">Back to Workspace</button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+        <div class="card-surface p-4">
+          <div class="text-[11px] text-zinc-500">Net Score</div>
+          <div class="text-2xl font-semibold font-mono-code text-indigo-400 mt-1">${summary.score}<span class="text-xs text-zinc-600">/${activeExam.questions.length * 5}</span></div>
+        </div>
+        <div class="card-surface p-4">
+          <div class="text-[11px] text-zinc-500">Accuracy</div>
+          <div class="text-2xl font-semibold font-mono-code text-emerald-400 mt-1">${summary.accuracy}%</div>
+        </div>
+        <div class="card-surface p-4">
+          <div class="text-[11px] text-zinc-500">Correct / Wrong</div>
+          <div class="text-2xl font-semibold font-mono-code text-zinc-100 mt-1">${summary.correct} / <span class="text-rose-400">${summary.wrong}</span></div>
+        </div>
+        <div class="card-surface p-4">
+          <div class="text-[11px] text-zinc-500">Unattempted</div>
+          <div class="text-2xl font-semibold font-mono-code text-zinc-400 mt-1">${summary.unattempted}</div>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Detailed Solutions</h3>
+        ${reviewHtml}
+      </div>
+    </div>
+  `;
+}
+
+function exitExam() {
+  clearInterval(examTimerInterval);
+  activeExam = null;
+  renderCurrentView();
+}
+
+// ============================================================================
+// 5. SPOTIFY & YOUTUBE MUSIC INTEGRATION + ACCOUNT LINKING
+// ============================================================================
+function toggleAudioDrawer() {
+  const drawer = document.getElementById('audio-drawer');
+  drawer.classList.toggle('hidden');
+  const uriEl = document.getElementById('current-redirect-uri');
+  if (uriEl) uriEl.textContent = window.location.origin + window.location.pathname;
+  if (appState.spotifyClientId) {
+    const cidInput = document.getElementById('spotify-client-id');
+    if (cidInput) cidInput.value = appState.spotifyClientId;
+  }
+  renderSavedPlaylists();
+}
+
+function switchAudioTab(tab) {
+  const playerPanel = document.getElementById('audio-panel-player');
+  const accountPanel = document.getElementById('audio-panel-account');
+  const tabP = document.getElementById('audio-tab-player');
+  const tabA = document.getElementById('audio-tab-account');
+
+  if (tab === 'player') {
+    playerPanel.classList.remove('hidden');
+    accountPanel.classList.add('hidden');
+    tabP.classList.add('text-zinc-100', 'border-b-2', 'border-indigo-500');
+    tabP.classList.remove('text-zinc-500');
+    tabA.classList.remove('text-zinc-100', 'border-b-2', 'border-indigo-500');
+    tabA.classList.add('text-zinc-500');
+  } else {
+    accountPanel.classList.remove('hidden');
+    playerPanel.classList.add('hidden');
+    tabA.classList.add('text-zinc-100', 'border-b-2', 'border-indigo-500');
+    tabA.classList.remove('text-zinc-500');
+    tabP.classList.remove('text-zinc-100', 'border-b-2', 'border-indigo-500');
+    tabP.classList.add('text-zinc-500');
+  }
+}
+
+function loadPresetStream(preset) {
+  const iframe = document.getElementById('audio-iframe');
+  const sub = document.getElementById('audio-sidebar-sub');
+  if (preset === 'spotify_lofi') {
+    iframe.src = 'https://open.spotify.com/embed/playlist/37i9dQZF1DWWQRwui0ExPn?utm_source=generator&theme=0';
+    sub.textContent = 'Spotify · Lo-Fi Beats';
+  } else if (preset === 'yt_lofi') {
+    iframe.src = 'https://www.youtube.com/embed/jfKfPfyJRdk?autoplay=0';
+    sub.textContent = 'YT Music · Lofi Radio';
+  } else if (preset === 'spotify_piano') {
+    iframe.src = 'https://open.spotify.com/embed/playlist/37i9dQZF1DX4sWSpwq3LiO?utm_source=generator&theme=0';
+    sub.textContent = 'Spotify · Peaceful Piano';
+  }
+}
+
+function convertToEmbedUrl(rawUrl) {
+  const url = rawUrl.trim();
+  if (url.includes('open.spotify.com/')) {
+    if (url.includes('/embed/')) return url;
+    return url.replace('open.spotify.com/', 'open.spotify.com/embed/');
+  }
+  if (url.includes('youtube.com') || url.includes('youtu.be')) {
+    const listMatch = url.match(/[?&]list=([^&]+)/);
+    if (listMatch) return `https://www.youtube.com/embed/videoseries?list=${listMatch[1]}`;
+    const vMatch = url.match(/[?&]v=([^&]+)/) || url.match(/youtu\.be\/([^?&]+)/);
+    if (vMatch) return `https://www.youtube.com/embed/${vMatch[1]}`;
+  }
+  return url;
+}
+
+function loadCustomAudioUrl() {
+  const input = document.getElementById('custom-audio-url').value;
+  if (!input.trim()) return;
+  const embed = convertToEmbedUrl(input);
+  document.getElementById('audio-iframe').src = embed;
+  document.getElementById('audio-sidebar-sub').textContent = 'Custom Stream Active';
+}
+
+function savePersonalPlaylist() {
+  const name = document.getElementById('ytm-playlist-name').value.trim();
+  const rawUrl = document.getElementById('ytm-playlist-url').value.trim();
+  if (!name || !rawUrl) return alert('Enter both playlist name and URL.');
+
+  const embedUrl = convertToEmbedUrl(rawUrl);
+  appState.savedPlaylists.push({ name, url: embedUrl, type: rawUrl.includes('spotify') ? 'spotify' : 'ytm' });
+  saveState();
+  document.getElementById('ytm-playlist-name').value = '';
+  document.getElementById('ytm-playlist-url').value = '';
+  renderSavedPlaylists();
+  switchAudioTab('player');
+  document.getElementById('audio-iframe').src = embedUrl;
+}
+
+function renderSavedPlaylists() {
+  const bar = document.getElementById('saved-playlists-bar');
+  if (!bar) return;
+  if (!appState.savedPlaylists.length) {
+    bar.innerHTML = '';
+    return;
+  }
+  bar.innerHTML = `
+    <div class="text-[10px] uppercase tracking-wider text-zinc-500">Saved Playlists</div>
+    <div class="flex flex-wrap gap-1.5">
+      ${appState.savedPlaylists.map((p, i) => `
+        <button onclick="playSavedPlaylist(${i})" class="px-2.5 py-1 rounded-md bg-zinc-900 border hairline text-[11px] text-zinc-300 hover:border-indigo-500 truncate max-w-[150px]">${p.name}</button>
+      `).join('')}
+    </div>
+  `;
+}
+
+function playSavedPlaylist(idx) {
+  const p = appState.savedPlaylists[idx];
+  if (!p) return;
+  document.getElementById('audio-iframe').src = p.url;
+  document.getElementById('audio-sidebar-sub').textContent = p.name;
+}
+
+// Spotify PKCE OAuth Flow
+async function connectSpotifyOAuth() {
+  const clientId = document.getElementById('spotify-client-id').value.trim();
+  if (!clientId) return alert('Please paste your Spotify App Client ID from developer.spotify.com/dashboard');
+  appState.spotifyClientId = clientId;
+  saveState();
+
+  const verifier = generateRandomString(64);
+  localStorage.setItem('spotify_pkce_verifier', verifier);
+  const challenge = await generateCodeChallenge(verifier);
+  const redirectUri = window.location.origin + window.location.pathname;
+  const scope = 'playlist-read-private playlist-read-collaborative user-library-read';
+
+  const authUrl = new URL('https://accounts.spotify.com/authorize');
+  authUrl.search = new URLSearchParams({
+    response_type: 'code',
+    client_id: clientId,
+    scope,
+    code_challenge_method: 'S256',
+    code_challenge: challenge,
+    redirect_uri: redirectUri
+  }).toString();
+
+  window.location.href = authUrl.toString();
+}
+
+async function handleSpotifyCallback() {
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  const verifier = localStorage.getItem('spotify_pkce_verifier');
+  if (!code || !verifier || !appState.spotifyClientId) return;
+
+  try {
+    const redirectUri = window.location.origin + window.location.pathname;
+    const res = await fetch('https://accounts.spotify.com/api/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        client_id: appState.spotifyClientId,
+        grant_type: 'authorization_code',
+        code,
+        redirect_uri: redirectUri,
+        code_verifier: verifier
+      })
+    });
+    const data = await res.json();
+    if (data.access_token) {
+      appState.spotifyToken = data.access_token;
+      saveState();
+      window.history.replaceState({}, document.title, redirectUri);
+      fetchSpotifyUserPlaylists();
+    }
+  } catch (e) {
+    console.error('Spotify token exchange failed', e);
+  }
+}
+
+async function fetchSpotifyUserPlaylists() {
+  if (!appState.spotifyToken) return;
+  const badge = document.getElementById('spotify-conn-badge');
+  if (badge) {
+    badge.textContent = 'Connected';
+    badge.classList.add('text-emerald-400');
+  }
+  try {
+    const res = await fetch('https://api.spotify.com/v1/me/playlists?limit=8', {
+      headers: { Authorization: 'Bearer ' + appState.spotifyToken }
+    });
+    const data = await res.json();
+    if (data.items) {
+      data.items.forEach(pl => {
+        const embed = `https://open.spotify.com/embed/playlist/${pl.id}?utm_source=generator&theme=0`;
+        if (!appState.savedPlaylists.some(existing => existing.url === embed)) {
+          appState.savedPlaylists.push({ name: pl.name, url: embed, type: 'spotify' });
+        }
+      });
+      saveState();
+      renderSavedPlaylists();
+    }
+  } catch (e) { console.error(e); }
+}
+
+function disconnectSpotify() {
+  appState.spotifyToken = null;
+  appState.spotifyClientId = '';
+  saveState();
+  const badge = document.getElementById('spotify-conn-badge');
+  if (badge) badge.textContent = 'Not Linked';
+}
+
+function generateRandomString(length) {
+  const possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  const values = crypto.getRandomValues(new Uint8Array(length));
+  return values.reduce((acc, x) => acc + possible[x % possible.length], '');
+}
+
+async function generateCodeChallenge(codeVerifier) {
+  const data = new TextEncoder().encode(codeVerifier);
+  const digest = await window.crypto.subtle.digest('SHA-256', data);
+  return btoa(String.fromCharCode(...new Uint8Array(digest)))
+    .replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+}
+
+// ============================================================================
+// 6. CUSTOM PYQ IMPORTER & BACKUP
+// ============================================================================
+function openImporterModal() {
+  document.getElementById('importer-modal').classList.remove('hidden');
+  updateImporterChapters();
+}
+
+function closeImporterModal() {
+  document.getElementById('importer-modal').classList.add('hidden');
+}
+
+function updateImporterChapters() {
+  const sub = document.getElementById('imp-subject').value;
+  const unitWrap = document.getElementById('imp-unit-wrap');
+  const chSelect = document.getElementById('imp-chapter');
+
+  let chapters = [];
+  if (sub === 'economics') {
+    unitWrap.classList.remove('hidden');
+    const unit = document.getElementById('imp-unit').value;
+    chapters = SUBJECT_META.economics.units[unit] || [];
+  } else {
+    unitWrap.classList.add('hidden');
+    chapters = SUBJECT_META[sub].chapters || [];
+  }
+
+  chSelect.innerHTML = chapters.map(c => `<option value="${c}">${c}</option>`).join('');
+}
+
+function processImportedQuestions() {
+  const sub = document.getElementById('imp-subject').value;
+  const unit = sub === 'economics' ? document.getElementById('imp-unit').value : undefined;
+  const chapter = document.getElementById('imp-chapter').value;
+  const raw = document.getElementById('imp-raw').value.trim();
+
+  if (!raw) return alert('Paste at least one question.');
+
+  let added = 0;
+  try {
+    if (raw.startsWith('[')) {
+      const arr = JSON.parse(raw);
+      arr.forEach((item, i) => {
+        appState.customQuestions.push({
+          id: 'cust-' + Date.now() + '-' + i,
+          subject: sub,
+          unit,
+          chapter,
+          year: item.year || 'Custom PYQ',
+          q: item.q,
+          options: item.options,
+          ans: Number(item.ans),
+          exp: item.exp || ''
+        });
+        added++;
+      });
+    } else {
+      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+      lines.forEach((line, i) => {
+        const parts = line.split('|').map(p => p.trim());
+        if (parts.length >= 6) {
+          appState.customQuestions.push({
+            id: 'cust-' + Date.now() + '-' + i,
+            subject: sub,
+            unit,
+            chapter,
+            year: 'Custom PYQ',
+            q: parts[0],
+            options: [parts[1], parts[2], parts[3], parts[4]],
+            ans: Number(parts[5]) || 0,
+            exp: parts[6] || ''
+          });
+          added++;
+        }
+      });
+    }
+  } catch (e) {
+    return alert('Could not parse input. Check formatting.');
+  }
+
+  if (added > 0) {
+    saveState();
+    document.getElementById('imp-raw').value = '';
+    closeImporterModal();
+    renderCurrentView();
+    alert(`Added ${added} PYQ(s) to ${chapter}.`);
+  } else {
+    alert('No valid questions detected.');
+  }
+}
+
+function exportProgressData() {
+  const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `cuetpulse-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ============================================================================
+// 7. UTILITIES & BOOTSTRAP
+// ============================================================================
+function formatTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function escapeQuotes(str) {
+  return str.replace(/'/g, "\'");
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  loadState();
+  await handleSpotifyCallback();
+  if (appState.spotifyToken) fetchSpotifyUserPlaylists();
+  navigate(appState.currentView || 'home');
+});
+</script>
+</body>
+</html>
