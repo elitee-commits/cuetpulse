@@ -108,10 +108,18 @@
             <span class="font-mono-code text-[11px] text-zinc-600">308</span>
           </button>
 
-          <div class="px-2.5 pt-4 pb-1.5 text-[10px] font-medium uppercase tracking-wider text-zinc-500">Tools</div>
+          <div class="px-2.5 pt-4 pb-1.5 text-[10px] font-medium uppercase tracking-wider text-zinc-500">Tools & Extras</div>
           <button onclick="openImporterModal()" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50">
             <span>+ Import Custom PYQs</span>
             <span class="font-mono-code text-[10px] text-zinc-600">JSON/TXT</span>
+          </button>
+          <a href="https://www.nta.ac.in/quiz" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50">
+            <span>NTA Official Mock Portal</span>
+            <span class="font-mono-code text-[10px] text-indigo-400">↗</span>
+          </a>
+          <button onclick="toggleGameDrawer()" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50">
+            <span>Reflex Aim Mini-Game</span>
+            <span class="font-mono-code text-[10px] text-emerald-400">PLAY</span>
           </button>
           <button onclick="exportProgressData()" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50">
             <span>Backup Progress</span>
@@ -143,40 +151,47 @@
   </div>
 
   <!-- Dockable Study Audio & Account Link Drawer -->
-  <div id="audio-drawer" class="fixed bottom-4 right-4 z-50 w-[360px] max-w-[calc(100vw-2rem)] bg-[#111115] border border-zinc-800 rounded-2xl shadow-2xl hidden overflow-hidden">
+  <div id="audio-drawer" class="fixed bottom-4 right-4 z-50 w-[370px] max-w-[calc(100vw-2rem)] bg-[#111115] border border-zinc-800 rounded-2xl shadow-2xl hidden overflow-hidden">
     <div class="px-4 py-3 border-b hairline flex items-center justify-between bg-[#141419]">
       <div class="flex items-center gap-2">
         <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-        <span class="text-xs font-semibold text-zinc-100">Study Audio · Focus Stream</span>
+        <span class="text-xs font-semibold text-zinc-100">Study Audio · Spotify & YT Music</span>
       </div>
-      <button onclick="toggleAudioDrawer()" class="text-xs text-zinc-400 hover:text-zinc-200 px-1.5 py-0.5 rounded">Hide</button>
+      <div class="flex items-center gap-2">
+        <a id="audio-external-link" href="https://open.spotify.com" target="_blank" rel="noopener noreferrer" class="text-[11px] text-indigo-400 hover:text-indigo-300">Open App ↗</a>
+        <button onclick="toggleAudioDrawer()" class="text-xs text-zinc-400 hover:text-zinc-200 px-1.5 py-0.5 rounded">Hide</button>
+      </div>
     </div>
 
     <!-- Drawer Tabs -->
     <div class="grid grid-cols-2 border-b hairline bg-[#0D0D10] text-xs">
       <button onclick="switchAudioTab('player')" id="audio-tab-player" class="py-2 font-medium text-zinc-100 border-b-2 border-indigo-500">Player & Presets</button>
-      <button onclick="switchAudioTab('account')" id="audio-tab-account" class="py-2 font-medium text-zinc-500 hover:text-zinc-300">Connect Account</button>
+      <button onclick="switchAudioTab('account')" id="audio-tab-account" class="py-2 font-medium text-zinc-500 hover:text-zinc-300">Link Accounts</button>
     </div>
 
     <!-- Tab 1: Player -->
     <div id="audio-panel-player" class="p-3.5 space-y-3">
-      <div class="flex gap-1.5">
-        <button onclick="loadPresetStream('spotify_lofi')" class="flex-1 py-1.5 px-2 rounded-lg bg-zinc-900 border hairline text-[11px] text-zinc-300 hover:border-zinc-700">Spotify Lo-Fi</button>
-        <button onclick="loadPresetStream('yt_lofi')" class="flex-1 py-1.5 px-2 rounded-lg bg-zinc-900 border hairline text-[11px] text-zinc-300 hover:border-zinc-700">YT Focus Beats</button>
-        <button onclick="loadPresetStream('spotify_piano')" class="flex-1 py-1.5 px-2 rounded-lg bg-zinc-900 border hairline text-[11px] text-zinc-300 hover:border-zinc-700">Deep Piano</button>
+      <div class="grid grid-cols-3 gap-1.5">
+        <button onclick="loadPresetStream('spotify_lofi')" class="py-1.5 px-2 rounded-lg bg-zinc-900 border hairline text-[11px] text-zinc-300 hover:border-emerald-500/50">Spotify Lo-Fi</button>
+        <button onclick="loadPresetStream('yt_lofi')" class="py-1.5 px-2 rounded-lg bg-zinc-900 border hairline text-[11px] text-zinc-300 hover:border-rose-500/50">YT Music Lo-Fi</button>
+        <button onclick="loadPresetStream('spotify_piano')" class="py-1.5 px-2 rounded-lg bg-zinc-900 border hairline text-[11px] text-zinc-300 hover:border-indigo-500/50">Deep Piano</button>
       </div>
 
       <div class="flex gap-1.5">
-        <input id="custom-audio-url" type="text" placeholder="Paste Spotify or YT Music playlist URL..." class="flex-1 bg-[#09090B] border hairline rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-indigo-500" />
-        <button onclick="loadCustomAudioUrl()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium">Load</button>
+        <input id="custom-audio-url" type="text" placeholder="Paste Spotify or YT / YT Music link..." class="flex-1 bg-[#09090B] border hairline rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-indigo-500" />
+        <button onclick="loadCustomAudioUrl()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium">Play</button>
       </div>
+      <div id="audio-feedback" class="text-[11px] text-zinc-500 hidden"></div>
 
       <!-- Saved Personal Playlists Quick Bar -->
       <div id="saved-playlists-bar" class="space-y-1.5"></div>
 
       <!-- Embed Frame -->
-      <div id="audio-embed-container" class="rounded-xl overflow-hidden border hairline bg-[#09090B] h-[152px] flex items-center justify-center">
-        <iframe id="audio-iframe" style="border-radius:12px" src="https://open.spotify.com/embed/playlist/37i9dQZF1DWWQRwui0ExPn?utm_source=generator&theme=0" width="100%" height="152" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+      <div id="audio-embed-container" class="rounded-xl overflow-hidden border hairline bg-[#09090B] h-[156px] flex items-center justify-center">
+        <iframe id="audio-iframe" style="border-radius:12px" src="https://open.spotify.com/embed/playlist/37i9dQZF1DWWQRwui0ExPn?utm_source=generator&theme=0" width="100%" height="156" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+      </div>
+      <div class="text-[10px] text-zinc-500 leading-snug">
+        Tip: Stay signed into <span class="text-zinc-300">open.spotify.com</span> or <span class="text-zinc-300">music.youtube.com</span> in another tab for full-length playback instead of 30s previews.
       </div>
     </div>
 
@@ -189,7 +204,7 @@
           <span id="spotify-conn-badge" class="text-[10px] font-mono-code px-2 py-0.5 rounded bg-zinc-900 text-zinc-400">Not Linked</span>
         </div>
         <p class="text-[11px] text-zinc-400 leading-relaxed">
-          If you are logged into <span class="text-zinc-200">open.spotify.com</span> in this browser, any pasted playlist plays full tracks automatically. To import your personal playlists list via Spotify Web API:
+          Sync your Spotify playlists list via Spotify Web API PKCE (works on <span class="text-zinc-200">https://</span> hosted URLs):
         </p>
         <div class="space-y-1.5">
           <input id="spotify-client-id" type="text" placeholder="Paste Spotify App Client ID (32 chars)" class="w-full bg-[#09090B] border hairline rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 placeholder-zinc-600 font-mono-code" />
@@ -199,22 +214,87 @@
           <button onclick="connectSpotifyOAuth()" class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium">Connect Spotify</button>
           <button onclick="disconnectSpotify()" class="px-2.5 py-1.5 rounded-lg border hairline text-xs text-zinc-400 hover:text-zinc-200">Reset</button>
         </div>
-        <div id="spotify-user-playlists" class="space-y-1 pt-1"></div>
       </div>
 
       <!-- YouTube / YT Music Personal Vault -->
       <div class="p-3 rounded-xl bg-[#0D0D11] border hairline space-y-2.5">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-rose-400">YouTube Music Personal Vault</span>
+          <span class="text-xs font-semibold text-rose-400">YouTube Music & Spotify Vault</span>
           <span class="text-[10px] font-mono-code text-zinc-500">Saved Locally</span>
         </div>
         <p class="text-[11px] text-zinc-400 leading-relaxed">
-          Save your personal YT Music or YouTube playlists here for one-click access during mocks.
+          Pin any <span class="text-zinc-200">music.youtube.com</span>, <span class="text-zinc-200">youtube.com</span>, or <span class="text-zinc-200">open.spotify.com</span> playlist/track link for 1-click playback.
         </p>
         <input id="ytm-playlist-name" type="text" placeholder="Playlist name (e.g., Late Night Grinding)" class="w-full bg-[#09090B] border hairline rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 placeholder-zinc-600" />
         <div class="flex gap-1.5">
           <input id="ytm-playlist-url" type="text" placeholder="https://music.youtube.com/playlist?list=..." class="flex-1 bg-[#09090B] border hairline rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 placeholder-zinc-600" />
           <button onclick="savePersonalPlaylist()" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-xs font-medium">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dockable Reflex Aim Mini-Game Drawer (Side Brain Break) -->
+  <div id="game-drawer" class="fixed bottom-4 left-4 lg:left-68 z-50 w-[330px] max-w-[calc(100vw-2rem)] bg-[#111115] border border-zinc-800 rounded-2xl shadow-2xl hidden overflow-hidden">
+    <div class="px-4 py-3 border-b hairline flex items-center justify-between bg-[#141419]">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+        <span class="text-xs font-semibold text-zinc-100">Micro-Break · Reflex Gridshot</span>
+      </div>
+      <button onclick="toggleGameDrawer()" class="text-xs text-zinc-400 hover:text-zinc-200 px-1.5 py-0.5 rounded">Close</button>
+    </div>
+    <div class="p-3.5 space-y-3">
+      <div class="flex items-center justify-between text-xs font-mono-code bg-[#09090B] border hairline rounded-lg px-3 py-2">
+        <span>Hits: <strong id="game-score" class="text-emerald-400">0</strong></span>
+        <span>Time: <strong id="game-time" class="text-zinc-200">20s</strong></span>
+        <span>Best: <strong id="game-best" class="text-indigo-400">0</strong></span>
+      </div>
+      <div id="game-arena" onclick="registerArenaMiss(event)" class="relative w-full h-[200px] rounded-xl bg-[#09090B] border hairline overflow-hidden cursor-crosshair select-none flex items-center justify-center">
+        <button id="game-start-btn" onclick="startMiniGame(event)" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium shadow">Start 20s Drill</button>
+        <div id="game-target" onmousedown="hitGameTarget(event)" class="hidden absolute w-8 h-8 rounded-full bg-cyan-400/20 border-2 border-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.45)] flex items-center justify-center transition-transform active:scale-90">
+          <div class="w-2.5 h-2.5 rounded-full bg-cyan-300"></div>
+        </div>
+      </div>
+      <div class="flex items-center justify-between text-[11px] text-zinc-500">
+        <span>20-second focus reset between mocks</span>
+        <span id="game-acc" class="font-mono-code">100% acc</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Final 50-Question NTA Exam Selector Modal -->
+  <div id="final-exam-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="bg-[#111115] border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between border-b hairline pb-3">
+        <div>
+          <h3 class="text-sm font-semibold text-zinc-100">Final 50-Question CUET Exam Simulator</h3>
+          <p class="text-xs text-zinc-500">Official NTA CBT Pattern · 50 Compulsory MCQs · 60 Minutes (+5 / -1)</p>
+        </div>
+        <button onclick="closeFinalExamModal()" class="text-xs text-zinc-400 hover:text-zinc-200 px-2 py-1">✕</button>
+      </div>
+      <div class="space-y-2">
+        <label class="block text-[11px] text-zinc-400">Choose Subject Paper (250 Max Marks)</label>
+        <div class="grid grid-cols-1 gap-2">
+          <button onclick="closeFinalExamModal(); startFinal50Exam('accountancy')" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-[#09090B] hover:bg-zinc-900 border hairline flex items-center justify-between text-xs">
+            <span class="font-medium text-zinc-100">Accountancy (Code 301)</span>
+            <span class="font-mono-code text-indigo-400">50 Qs · 60m →</span>
+          </button>
+          <button onclick="closeFinalExamModal(); startFinal50Exam('economics')" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-[#09090B] hover:bg-zinc-900 border hairline flex items-center justify-between text-xs">
+            <span class="font-medium text-zinc-100">Economics: Micro + Macro + IED (Code 309)</span>
+            <span class="font-mono-code text-indigo-400">50 Qs · 60m →</span>
+          </button>
+          <button onclick="closeFinalExamModal(); startFinal50Exam('bst')" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-[#09090B] hover:bg-zinc-900 border hairline flex items-center justify-between text-xs">
+            <span class="font-medium text-zinc-100">Business Studies (Code 305)</span>
+            <span class="font-mono-code text-indigo-400">50 Qs · 60m →</span>
+          </button>
+          <button onclick="closeFinalExamModal(); startFinal50Exam('english')" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-[#09090B] hover:bg-zinc-900 border hairline flex items-center justify-between text-xs">
+            <span class="font-medium text-zinc-100">English Language (Code 101)</span>
+            <span class="font-mono-code text-indigo-400">50 Qs · 60m →</span>
+          </button>
+          <button onclick="closeFinalExamModal(); startFinal50Exam('cs')" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-[#09090B] hover:bg-zinc-900 border hairline flex items-center justify-between text-xs">
+            <span class="font-medium text-zinc-100">Computer Science (Code 308)</span>
+            <span class="font-mono-code text-indigo-400">50 Qs · 60m →</span>
+          </button>
         </div>
       </div>
     </div>
@@ -500,7 +580,64 @@ const BASE_QUESTIONS = [
   { id: 'cs-12', subject: 'cs', chapter: 'Computer Networks & Data Communication', year: 'CUET 2023', q: 'Which protocol is used for sending emails from a client to a mail server?', options: ['SMTP', 'POP3', 'FTP', 'HTTP'], ans: 0, exp: 'Simple Mail Transfer Protocol (SMTP) handles outgoing email transmission; POP3/IMAP retrieve emails.' },
 
   { id: 'cs-13', subject: 'cs', chapter: 'Security Aspects & Web Technologies', year: 'CUET 2024', q: 'Which malware disguises itself as legitimate software to trick users into installing it?', options: ['Trojan Horse', 'Worm', 'Ransomware', 'Adware'], ans: 0, exp: 'A Trojan appears harmless/useful while hiding malicious payloads; unlike worms, it does not self-replicate.' },
-  { id: 'cs-14', subject: 'cs', chapter: 'Security Aspects & Web Technologies', year: 'CUET 2023', q: 'HTTPS secures web communication by combining HTTP with:', options: ['SSL/TLS encryption', 'FTP tunneling', 'Telnet', 'ARP'], ans: 0, exp: 'HTTPS uses Transport Layer Security (TLS/SSL) to encrypt HTTP traffic.' }
+  { id: 'cs-14', subject: 'cs', chapter: 'Security Aspects & Web Technologies', year: 'CUET 2023', q: 'HTTPS secures web communication by combining HTTP with:', options: ['SSL/TLS encryption', 'FTP tunneling', 'Telnet', 'ARP'], ans: 0, exp: 'HTTPS uses Transport Layer Security (TLS/SSL) to encrypt HTTP traffic.' },
+
+  // ================= EXPANDED ACCOUNTANCY PYQs =================
+  { id: 'acc-21', subject: 'accountancy', chapter: 'Accounting for Partnership: Basic Concepts', year: 'CUET 2024', q: 'Which account is prepared to distribute net profit among partners after making adjustments for interest on capital, partner salary, and interest on drawings?', options: ['Profit & Loss Appropriation Account', 'Profit & Loss Adjustment Account', 'Revaluation Account', 'Realisation Account'], ans: 0, exp: 'P&L Appropriation Account is an extension of P&L Account used exclusively to appropriate divisible profit among partners.' },
+  { id: 'acc-22', subject: 'accountancy', chapter: 'Reconstitution of Partnership: Admission of a Partner', year: 'CUET 2024', q: 'Workmen Compensation Reserve appears at ₹60,000 in the Balance Sheet and claim against it is determined at ₹45,000 at the time of admission. The surplus ₹15,000 is:', options: ['Credited to Old Partners’ Capital Accounts in Old Ratio', 'Credited to Revaluation Account', 'Credited to All Partners in New Ratio', 'Carried forward to New Balance Sheet'], ans: 0, exp: 'Excess reserve over actual claim belongs to old partners and is distributed in their old profit-sharing ratio.' },
+  { id: 'acc-23', subject: 'accountancy', chapter: 'Reconstitution of Partnership: Retirement & Death', year: 'CUET 2024', q: 'At the time of retirement of a partner, existing Goodwill appearing in the books at ₹36,000 is written off among:', options: ['All partners (including retiring partner) in Old Ratio', 'Remaining partners in Gaining Ratio', 'Remaining partners in New Ratio', 'Retiring partner only'], ans: 0, exp: 'Purchased/existing goodwill in the books is always written off among all existing partners in their old profit-sharing ratio.' },
+  { id: 'acc-24', subject: 'accountancy', chapter: 'Dissolution of Partnership Firm', year: 'CUET 2024', q: 'Under Section 48 of the Indian Partnership Act, 1932, losses including deficiencies of capital are paid first out of:', options: ['Profits', 'Capital of partners', 'Partners individually in profit-sharing ratio', 'Bank loan'], ans: 0, exp: 'Order of settlement of losses: (1) Out of profits, (2) Out of capital, (3) By partners individually in their profit-sharing ratio.' },
+  { id: 'acc-25', subject: 'accountancy', chapter: 'Accounting for Share Capital', year: 'CUET 2024', q: 'Balance of Share Forfeiture Account remaining after reissue of all forfeited shares is transferred to:', options: ['Capital Reserve Account', 'General Reserve Account', 'Securities Premium Reserve', 'Statement of Profit & Loss'], ans: 0, exp: 'Gain on forfeiture and reissue of shares is a capital profit and transferred to Capital Reserve.' },
+  { id: 'acc-26', subject: 'accountancy', chapter: 'Issue and Redemption of Debentures', year: 'CUET 2024', q: 'Interest on Debentures is calculated on:', options: ['Face (Nominal) Value of Debentures', 'Issue Price of Debentures', 'Redemption Value of Debentures', 'Market Price of Debentures'], ans: 0, exp: 'Debenture interest is always computed on the nominal/face value regardless of issue at par, discount, or premium.' },
+  { id: 'acc-27', subject: 'accountancy', chapter: 'Financial Statements & Analysis (Ratios)', year: 'CUET 2024', q: 'If Revenue from Operations is ₹6,00,000 and Gross Profit is 25% on Cost, what is the Cost of Revenue from Operations?', options: ['₹4,80,000', '₹4,50,000', '₹5,00,000', '₹4,20,000'], ans: 0, exp: '25% on Cost = 20% on Sales. GP = 20% of 6,00,000 = ₹1,20,000. Cost = 6,00,000 - 1,20,000 = ₹4,80,000.' },
+  { id: 'acc-28', subject: 'accountancy', chapter: 'Cash Flow Statement', year: 'CUET 2024', q: 'Marketable Securities (current investments) are treated in Cash Flow Statement as:', options: ['Cash and Cash Equivalents', 'Investing Activity', 'Financing Activity', 'Operating Activity'], ans: 0, exp: 'Short-term highly liquid investments readily convertible into known cash amounts are Cash Equivalents under AS-3.' },
+  { id: 'acc-29', subject: 'accountancy', chapter: 'Computerized Accounting System', year: 'CUET 2024', q: 'Which SQL/DBMS constraint ensures that a column cannot have NULL values and every value in it is unique?', options: ['PRIMARY KEY', 'FOREIGN KEY', 'CHECK', 'DEFAULT'], ans: 0, exp: 'PRIMARY KEY combines NOT NULL and UNIQUE constraints.' },
+
+  // ================= EXPANDED ECONOMICS PYQs (MICRO, MACRO, IED) =================
+  { id: 'eco-m7', subject: 'economics', unit: 'Micro Economics', chapter: 'Introduction to Microeconomics & PPF', year: 'CUET 2024', q: 'An outward shift of the Production Possibility Frontier (PPF) occurs due to:', options: ['Advancement in technology or growth of resources', 'Reduction in unemployment rate', 'Increase in price of goods', 'Shift of consumer preference'], ans: 0, exp: 'PPF shifts outward when productive capacity expands via new technology or increased factor endowments.' },
+  { id: 'eco-m8', subject: 'economics', unit: 'Micro Economics', chapter: 'Consumer Behaviour & Demand Analysis', year: 'CUET 2024', q: 'Two Indifference Curves never intersect each other because:', options: ['Intersection violates the assumption of transitivity and monotonic preferences', 'Both represent zero satisfaction', 'Marginal Rate of Substitution is infinite', 'Budget line is downward sloping'], ans: 0, exp: 'If two ICs intersected, the same bundle would yield two different satisfaction levels, violating monotonic preferences.' },
+  { id: 'eco-m9', subject: 'economics', unit: 'Micro Economics', chapter: 'Consumer Behaviour & Demand Analysis', year: 'CUET 2023', q: 'When price of tea rises, the demand curve for coffee (a substitute good) will:', options: ['Shift rightward', 'Shift leftward', 'Show upward movement along the same curve', 'Become vertical'], ans: 0, exp: 'Higher price of substitute (tea) increases demand for coffee at every price, shifting coffee’s demand curve rightward.' },
+
+  { id: 'eco-ma11', subject: 'economics', unit: 'Macro Economics', chapter: 'National Income and Related Aggregates', year: 'CUET 2024', q: 'Net Factor Income from Abroad (NFIA) is equal to:', options: ['Factor income earned from abroad minus Factor income paid to abroad', 'Exports minus Imports', 'GNP at MP minus GDP at FC', 'Net Indirect Taxes plus Depreciation'], ans: 0, exp: 'NFIA = Factor income received from rest of the world − Factor income paid to non-residents.' },
+  { id: 'eco-ma12', subject: 'economics', unit: 'Macro Economics', chapter: 'Money and Banking', year: 'CUET 2024', q: 'Which function of RBI makes it the "Lender of Last Resort"?', options: ['Advancing loans to commercial banks facing temporary liquidity crisis', 'Issuing ₹1 currency notes', 'Managing foreign exchange reserves of exporters', 'Collecting direct taxes for the government'], ans: 0, exp: 'RBI accommodates commercial banks against approved securities when they fail to get funds from any other source.' },
+  { id: 'eco-ma13', subject: 'economics', unit: 'Macro Economics', chapter: 'Determination of Income and Employment', year: 'CUET 2024', q: 'If Consumption function is C = 100 + 0.8Y, what is the Savings function?', options: ['S = -100 + 0.2Y', 'S = 100 + 0.2Y', 'S = -100 + 0.8Y', 'S = 100 - 0.2Y'], ans: 0, exp: 'Autonomous saving = -Autonomous consumption (-100), and MPS = 1 - MPC = 1 - 0.8 = 0.2.' },
+  { id: 'eco-ma14', subject: 'economics', unit: 'Macro Economics', chapter: 'Government Budget and the Economy', year: 'CUET 2024', q: 'Which of the following is a Revenue Expenditure of the Government of India?', options: ['Payment of salaries and pensions to government employees', 'Construction of a national highway', 'Repayment of World Bank loan', 'Purchase of shares in a company'], ans: 0, exp: 'Salaries and pensions neither create an asset nor reduce a liability, hence classified as Revenue Expenditure.' },
+  { id: 'eco-ma15', subject: 'economics', unit: 'Macro Economics', chapter: 'Balance of Payments & Foreign Exchange', year: 'CUET 2024', q: 'Autonomous transactions in Balance of Payments are also called:', options: ['Above-the-line items', 'Below-the-line items', 'Accommodating items', 'Official reserve transactions'], ans: 0, exp: 'Autonomous items are driven by profit motive independent of BoP status and are recorded above the line.' },
+
+  { id: 'eco-i7', subject: 'economics', unit: 'Indian Economic Development', chapter: 'Development Experience (1947–90) & Economic Reforms 1991', year: 'CUET 2024', q: 'Who was the architect of the Second Five-Year Plan (1956–61) in India?', options: ['Prasanta Chandra Mahalanobis', 'V.K.R.V. Rao', 'Dadabhai Naoroji', 'M. Visvesvaraya'], ans: 0, exp: 'P.C. Mahalanobis formulated the heavy-industry growth model for India’s Second Five-Year Plan.' },
+  { id: 'eco-i8', subject: 'economics', unit: 'Indian Economic Development', chapter: 'Current Challenges Facing Indian Economy', year: 'CUET 2024', q: 'Jobless growth refers to a situation where:', options: ['GDP grows faster without a corresponding expansion in employment opportunities', 'Employment grows faster than GDP', 'Both GDP and employment decline', 'Only agricultural employment increases'], ans: 0, exp: 'Jobless growth occurs when output increases primarily through technology/capital intensity rather than labor absorption.' },
+  { id: 'eco-i9', subject: 'economics', unit: 'Indian Economic Development', chapter: 'Development Experience of India: A Comparison with Neighbours', year: 'CUET 2024', q: 'Which country among India, China, and Pakistan has the highest Human Development Index (HDI) rank and value?', options: ['China', 'India', 'Pakistan', 'India and Pakistan are tied'], ans: 0, exp: 'China consistently leads India and Pakistan in HDI score, life expectancy, and per-capita income.' },
+
+  // ================= EXPANDED BUSINESS STUDIES PYQs =================
+  { id: 'bst-25', subject: 'bst', chapter: 'Nature and Significance of Management', year: 'CUET 2024', q: 'Management is considered an "Inexact Science" because:', options: ['Its principles deal with human behaviour and must be modified according to situations', 'It has no systematized body of knowledge', 'It relies purely on laboratory experiments', 'It is restricted only to profit-making firms'], ans: 0, exp: 'Unlike physical sciences, management deals with unpredictable human behavior, making its principles flexible rather than rigid.' },
+  { id: 'bst-26', subject: 'bst', chapter: 'Principles of Management', year: 'CUET 2024', q: 'Under Taylor’s Functional Foremanship, who is responsible for ensuring timely and accurate completion of work?', options: ['Speed Boss', 'Gang Boss', 'Repair Boss', 'Inspector'], ans: 0, exp: 'Speed Boss checks timely completion; Gang Boss keeps machines/tools ready; Repair Boss maintains working condition; Inspector checks quality.' },
+  { id: 'bst-27', subject: 'bst', chapter: 'Business Environment', year: 'CUET 2024', q: ' demonetization of ₹500 and ₹1,000 currency notes in November 2016 primarily impacted which dimensions?', options: ['Economic, Political, Legal and Technological Environments', 'Only Natural Environment', 'Only Internal Management', 'Only International Trade'], ans: 0, exp: 'Demonetization was a major economic/legal policy shift that accelerated digital payments (technological).' },
+  { id: 'bst-28', subject: 'bst', chapter: 'Planning', year: 'CUET 2024', q: 'Standing plans include:', options: ['Policies, Procedures, Methods and Rules', 'Budgets and Programmes only', 'Single-use event schedules', 'Ad-hoc crisis responses'], ans: 0, exp: 'Standing plans are used repeatedly for recurring activities (Policies, Procedures, Methods, Rules).' },
+  { id: 'bst-29', subject: 'bst', chapter: 'Organising', year: 'CUET 2024', q: 'Span of Management refers to:', options: ['Number of subordinates that can be effectively managed by a superior', 'Total lifespan of a business enterprise', 'Number of branches in a country', 'Duration of a strategic plan'], ans: 0, exp: 'Span of management determines the number of subordinates reporting directly to one manager, shaping organizational levels.' },
+  { id: 'bst-30', subject: 'bst', chapter: 'Staffing', year: 'CUET 2024', q: 'Campus recruitment is an example of:', options: ['External Source of Recruitment', 'Internal Source of Recruitment', 'Transfer', 'Promotion'], ans: 0, exp: 'Recruiting fresh graduates directly from universities/institutes brings outside talent into the organization.' },
+  { id: 'bst-31', subject: 'bst', chapter: 'Directing', year: 'CUET 2024', q: 'Which leadership style involves centralized authority where the leader gives orders and expects strict obedience without consulting subordinates?', options: ['Autocratic (Authoritarian) Leadership', 'Democratic (Participative) Leadership', 'Laissez-faire (Free-rein) Leadership', 'Consultative Leadership'], ans: 0, exp: 'An autocratic leader retains full decision-making power and relies on one-way communication.' },
+  { id: 'bst-32', subject: 'bst', chapter: 'Controlling', year: 'CUET 2024', q: 'Arrange the steps of Controlling process in correct sequence: (1) Measurement of actual performance (2) Setting performance standards (3) Taking corrective action (4) Comparing actual performance with standards (5) Analysing deviations:', options: ['2, 1, 4, 5, 3', '1, 2, 4, 3, 5', '2, 4, 1, 5, 3', '1, 4, 2, 5, 3'], ans: 0, exp: 'Set standards -> Measure actuals -> Compare -> Analyse deviations (CPC/MBE) -> Take corrective action.' },
+  { id: 'bst-33', subject: 'bst', chapter: 'Financial Management', year: 'CUET 2024', q: 'Which decision relates to the composition of various long-term sources of funds (Debt vs Equity)?', options: ['Financing Decision', 'Investment Decision (Capital Budgeting)', 'Dividend Decision', 'Working Capital Decision'], ans: 0, exp: 'Financing decision determines the debt-equity mix (capital structure) of the firm.' },
+  { id: 'bst-34', subject: 'bst', chapter: 'Financial Markets', year: 'CUET 2024', q: 'Dematerialisation (Demat) refers to:', options: ['Converting physical share certificates into electronic form', 'Issuing shares at a discount', 'Delisting a company from stock exchange', 'Printing physical bond certificates'], ans: 0, exp: 'Dematerialisation eliminates paper certificates by holding securities electronically in a Demat account with a Depository (NSDL/CDSL).' },
+  { id: 'bst-35', subject: 'bst', chapter: 'Marketing Management', year: 'CUET 2024', q: 'Which level of packaging refers to additional layers of protection that are kept until the product is ready for use (e.g., cardboard box holding a toothpaste tube)?', options: ['Secondary Packaging', 'Primary Packaging', 'Transportation Packaging', 'Bulk Container'], ans: 0, exp: 'Tube = Primary packaging; Cardboard box around tube = Secondary packaging; Corrugated carton for shipping = Transportation packaging.' },
+  { id: 'bst-36', subject: 'bst', chapter: 'Consumer Protection & Entrepreneurship', year: 'CUET 2024', q: 'Which consumer right empowers a consumer to acquire knowledge and be a well-informed consumer throughout life?', options: ['Right to Consumer Education', 'Right to Safety', 'Right to Be Heard', 'Right to Seek Redressal'], ans: 0, exp: 'Right to Consumer Education ensures awareness about rights, remedies, and quality marks.' },
+
+  // ================= EXPANDED ENGLISH PYQs =================
+  { id: 'eng-13', subject: 'english', chapter: 'Reading Comprehension (Factual & Literary)', year: 'CUET 2024', q: 'Passage: "While algorithms curate what is familiar, serendipity thrives in the unindexed margins of a library." Here, "serendipity" most closely means:', options: ['Finding valuable or pleasant things by happy chance', 'Systematic statistical forecasting', 'Deliberate avoidance of reading', 'Algorithmic precision'], ans: 0, exp: 'Serendipity denotes fortunate discoveries made unexpectedly.' },
+  { id: 'eng-14', subject: 'english', chapter: 'Vocabulary: Synonyms, Antonyms & One-Word Substitution', year: 'CUET 2024', q: 'Choose the exact antonym of "PRAGMATIC":', options: ['Idealistic / Impractical', 'Realistic', 'Sensible', 'Utilitarian'], ans: 0, exp: 'Pragmatic means dealing with things sensibly and realistically; its opposite is idealistic or impractical.' },
+  { id: 'eng-15', subject: 'english', chapter: 'Idioms, Phrases & Phrasal Verbs', year: 'CUET 2024', q: 'The phrase "To bite the bullet" means:', options: ['To face a difficult or unpleasant situation with courage', 'To make a careless mistake', 'To celebrate prematurely', 'To surrender without trying'], ans: 0, exp: 'To bite the bullet means enduring an unavoidable hardship bravely.' },
+  { id: 'eng-16', subject: 'english', chapter: 'Grammar: Tenses, Modals, Active-Passive & Narration', year: 'CUET 2024', q: 'Convert into Indirect Speech: He said to me, "Do you know the way to the station?"', options: ['He asked me if I knew the way to the station.', 'He asked me did I know the way to the station.', 'He told me whether I know the way to the station.', 'He asked me if I had known the way to the station.'], ans: 0, exp: 'Interrogative yes/no question in simple present changes to "asked + if/whether + simple past".' },
+  { id: 'eng-17', subject: 'english', chapter: 'Para Jumbles & Sentence Rearrangement', year: 'CUET 2024', q: 'Rearrange: (P) without curiosity (Q) becomes a mechanical chore (R) even the most prestigious education (S) devoid of genuine insight:', options: ['R P Q S', 'P R S Q', 'Q S R P', 'R Q P S'], ans: 0, exp: '"Even the most prestigious education (R) without curiosity (P) becomes a mechanical chore (Q) devoid of genuine insight (S)."' },
+  { id: 'eng-18', subject: 'english', chapter: 'Figures of Speech & Literary Devices', year: 'CUET 2024', q: 'Identify the figure of speech in: "The wind whispered secrets through the ancient pines."', options: ['Personification', 'Hyperbole', 'Irony', 'Pun'], ans: 0, exp: 'Attributing human actions ("whispered secrets") to an inanimate force ("wind") is Personification.' },
+
+  // ================= EXPANDED COMPUTER SCIENCE PYQs =================
+  { id: 'cs-15', subject: 'cs', chapter: 'Exception & File Handling in Python', year: 'CUET 2024', q: 'Which method in Python returns the current byte offset position of the file pointer in an open file?', options: ['tell()', 'seek()', 'read()', 'flush()'], ans: 0, exp: 'file.tell() returns an integer representing the current file pointer position; seek() moves it.' },
+  { id: 'cs-16', subject: 'cs', chapter: 'Database Concepts & Structured Query Language (SQL)', year: 'CUET 2024', q: 'Which SQL command is a DDL (Data Definition Language) command used to modify the structure of an existing table?', options: ['ALTER TABLE', 'UPDATE', 'INSERT INTO', 'SELECT'], ans: 0, exp: 'ALTER TABLE is DDL (modifies schema); UPDATE, INSERT, and SELECT are DML/DQL.' },
+  { id: 'cs-17', subject: 'cs', chapter: 'Data Structures: Stack & Queue', year: 'CUET 2024', q: 'Attempting to remove an element from an already empty Queue causes which condition?', options: ['Underflow', 'Overflow', 'Deadlock', 'Segmentation Fault'], ans: 0, exp: 'Deleting from an empty stack or queue triggers Underflow; inserting into a full fixed-size structure triggers Overflow.' },
+  { id: 'cs-18', subject: 'cs', chapter: 'Searching & Sorting Algorithms', year: 'CUET 2024', q: 'Binary Search can ONLY be applied directly when the input list is:', options: ['Sorted in ascending or descending order', 'Stored as a linked list', 'Containing only unique prime numbers', 'Unsorted and randomized'], ans: 0, exp: 'Binary search relies on ordering to discard half the array at each step.' },
+  { id: 'cs-19', subject: 'cs', chapter: 'Computer Networks & Data Communication', year: 'CUET 2024', q: 'What is the size of an IPv4 address?', options: ['32 bits (4 bytes)', '128 bits (16 bytes)', '48 bits (6 bytes)', '64 bits (8 bytes)'], ans: 0, exp: 'IPv4 uses 32-bit addresses (4 octets); IPv6 uses 128-bit addresses; MAC addresses are 48 bits.' },
+  { id: 'cs-20', subject: 'cs', chapter: 'Security Aspects & Web Technologies', year: 'CUET 2024', q: 'Small text files stored on a user’s browser by websites to remember login sessions and preferences are called:', options: ['Cookies', 'Firewalls', 'Trojans', 'Gateways'], ans: 0, exp: 'HTTP Cookies store session identifiers and user preferences locally in the browser.' }
+
 ];
 
 // ============================================================================
@@ -711,8 +848,9 @@ function renderHomeDashboard() {
           <h1 class="text-xl font-semibold tracking-tight text-zinc-100">Home Dashboard</h1>
           <p class="text-xs text-zinc-500 mt-1">Minimalist chapter-wise CUET PYQ & CBT mock workspace.</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="startFullMixedMock()" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition">Quick 15-Q Mixed Mock</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openFinalExamModal()" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition">Final 50-Q NTA Exam (60m)</button>
+          <button onclick="startFullMixedMock()" class="px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border hairline text-zinc-200 text-xs font-medium transition">15-Q Mixed Sprint</button>
         </div>
       </div>
 
@@ -844,8 +982,9 @@ function renderSubjectWorkspace(subKey) {
           <p class="text-xs text-zinc-500 mt-0.5">${meta.subtitle}</p>
           ${ecoTabsHtml}
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button onclick="startSubjectMock('${subKey}')" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition">Full ${meta.name} Mock</button>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button onclick="startFinal50Exam('${subKey}')" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition">Final 50-Q Exam (60 Min)</button>
+          <button onclick="startSubjectMock('${subKey}')" class="px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border hairline text-zinc-200 text-xs font-medium transition">Chapter Bank Mock</button>
         </div>
       </div>
 
@@ -1134,6 +1273,7 @@ function renderExamResults(summary) {
   const totalQs = activeExam.questions.length;
   const attempted = summary.correct + summary.wrong;
 
+  // Radial SVG ring geometry
   const radius = 44;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference - (scorePct / 100) * circumference;
@@ -1228,6 +1368,7 @@ function renderExamResults(summary) {
 
   container.innerHTML = `
     <div class="space-y-7">
+      <!-- Top Editorial Header -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b hairline pb-5">
         <div class="space-y-1.5">
           <div class="flex items-center gap-2.5">
@@ -1242,7 +1383,9 @@ function renderExamResults(summary) {
         </div>
       </div>
 
+      <!-- Hero Scorecard Panel -->
       <div class="card-surface p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <!-- Radial Score Ring -->
         <div class="lg:col-span-4 flex items-center gap-5 lg:border-r hairline lg:pr-6">
           <div class="relative w-28 h-28 shrink-0 flex items-center justify-center">
             <svg class="w-28 h-28 -rotate-90" viewBox="0 0 104 104">
@@ -1262,6 +1405,7 @@ function renderExamResults(summary) {
           </div>
         </div>
 
+        <!-- Precision Breakdown & Stacked Distribution -->
         <div class="lg:col-span-8 space-y-5">
           <div class="grid grid-cols-3 gap-3">
             <div class="p-3.5 rounded-xl bg-[#0C0C0F] border hairline">
@@ -1281,6 +1425,7 @@ function renderExamResults(summary) {
             </div>
           </div>
 
+          <!-- Segmented Question Distribution Bar -->
           <div class="space-y-2">
             <div class="flex items-center justify-between text-[11px] text-zinc-400">
               <span>Question Distribution</span>
@@ -1299,6 +1444,7 @@ function renderExamResults(summary) {
         </div>
       </div>
 
+      <!-- Filterable Question-by-Question Audit -->
       <div class="space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Detailed Solution Audit</h3>
@@ -1382,39 +1528,65 @@ function switchAudioTab(tab) {
 function loadPresetStream(preset) {
   const iframe = document.getElementById('audio-iframe');
   const sub = document.getElementById('audio-sidebar-sub');
+  const ext = document.getElementById('audio-external-link');
+  const fb = document.getElementById('audio-feedback');
+  if (fb) fb.classList.add('hidden');
+
   if (preset === 'spotify_lofi') {
     iframe.src = 'https://open.spotify.com/embed/playlist/37i9dQZF1DWWQRwui0ExPn?utm_source=generator&theme=0';
     sub.textContent = 'Spotify · Lo-Fi Beats';
+    if (ext) ext.href = 'https://open.spotify.com/playlist/37i9dQZF1DWWQRwui0ExPn';
   } else if (preset === 'yt_lofi') {
-    iframe.src = 'https://www.youtube.com/embed/jfKfPfyJRdk?autoplay=0';
+    iframe.src = 'https://www.youtube-nocookie.com/embed/jfKfPfyJRdk?rel=0';
     sub.textContent = 'YT Music · Lofi Radio';
+    if (ext) ext.href = 'https://music.youtube.com/watch?v=jfKfPfyJRdk';
   } else if (preset === 'spotify_piano') {
     iframe.src = 'https://open.spotify.com/embed/playlist/37i9dQZF1DX4sWSpwq3LiO?utm_source=generator&theme=0';
     sub.textContent = 'Spotify · Peaceful Piano';
+    if (ext) ext.href = 'https://open.spotify.com/playlist/37i9dQZF1DX4sWSpwq3LiO';
   }
 }
 
 function convertToEmbedUrl(rawUrl) {
   const url = rawUrl.trim();
-  if (url.includes('open.spotify.com/')) {
-    if (url.includes('/embed/')) return url;
-    return url.replace('open.spotify.com/', 'open.spotify.com/embed/');
+  // Handle Spotify links (including /intl-en/, /playlist/, /track/, /album/, /artist/)
+  const spMatch = url.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|track|album|artist|episode)\/([a-zA-Z0-9]+)/);
+  if (spMatch) {
+    return `https://open.spotify.com/embed/${spMatch[1]}/${spMatch[2]}?utm_source=generator&theme=0`;
   }
+  if (url.includes('open.spotify.com/embed/')) return url;
+
+  // Handle YouTube & YouTube Music links (playlist or video)
   if (url.includes('youtube.com') || url.includes('youtu.be')) {
-    const listMatch = url.match(/[?&]list=([^&]+)/);
-    if (listMatch) return `https://www.youtube.com/embed/videoseries?list=${listMatch[1]}`;
-    const vMatch = url.match(/[?&]v=([^&]+)/) || url.match(/youtu\.be\/([^?&]+)/);
-    if (vMatch) return `https://www.youtube.com/embed/${vMatch[1]}`;
+    const listMatch = url.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+    const vMatch = url.match(/[?&]v=([a-zA-Z0-9_-]+)/) || url.match(/youtu\.be\/([a-zA-Z0-9_-]+)/) || url.match(/youtube\.com\/embed\/([a-zA-Z0-9_-]+)/);
+    if (listMatch && vMatch) {
+      return `https://www.youtube-nocookie.com/embed/${vMatch[1]}?list=${listMatch[1]}&rel=0`;
+    }
+    if (listMatch) {
+      return `https://www.youtube-nocookie.com/embed/videoseries?list=${listMatch[1]}&rel=0`;
+    }
+    if (vMatch) {
+      return `https://www.youtube-nocookie.com/embed/${vMatch[1]}?rel=0`;
+    }
   }
   return url;
 }
 
 function loadCustomAudioUrl() {
-  const input = document.getElementById('custom-audio-url').value;
-  if (!input.trim()) return;
-  const embed = convertToEmbedUrl(input);
+  const raw = document.getElementById('custom-audio-url').value.trim();
+  const fb = document.getElementById('audio-feedback');
+  const ext = document.getElementById('audio-external-link');
+  if (!raw) return;
+
+  const embed = convertToEmbedUrl(raw);
   document.getElementById('audio-iframe').src = embed;
-  document.getElementById('audio-sidebar-sub').textContent = 'Custom Stream Active';
+  document.getElementById('audio-sidebar-sub').textContent = raw.includes('spotify') ? 'Spotify Stream' : 'YT Music Stream';
+  if (ext) ext.href = raw.startsWith('http') ? raw : 'https://' + raw;
+  if (fb) {
+    fb.textContent = 'Loaded stream. If a video disables external embeds, click "Open App ↗" above.';
+    fb.classList.remove('hidden');
+  }
 }
 
 function savePersonalPlaylist() {
@@ -1423,13 +1595,15 @@ function savePersonalPlaylist() {
   if (!name || !rawUrl) return alert('Enter both playlist name and URL.');
 
   const embedUrl = convertToEmbedUrl(rawUrl);
-  appState.savedPlaylists.push({ name, url: embedUrl, type: rawUrl.includes('spotify') ? 'spotify' : 'ytm' });
+  appState.savedPlaylists.push({ name, url: embedUrl, rawUrl, type: rawUrl.includes('spotify') ? 'spotify' : 'ytm' });
   saveState();
   document.getElementById('ytm-playlist-name').value = '';
   document.getElementById('ytm-playlist-url').value = '';
   renderSavedPlaylists();
   switchAudioTab('player');
   document.getElementById('audio-iframe').src = embedUrl;
+  const ext = document.getElementById('audio-external-link');
+  if (ext) ext.href = rawUrl;
 }
 
 function renderSavedPlaylists() {
@@ -1443,7 +1617,10 @@ function renderSavedPlaylists() {
     <div class="text-[10px] uppercase tracking-wider text-zinc-500">Saved Playlists</div>
     <div class="flex flex-wrap gap-1.5">
       ${appState.savedPlaylists.map((p, i) => `
-        <button onclick="playSavedPlaylist(${i})" class="px-2.5 py-1 rounded-md bg-zinc-900 border hairline text-[11px] text-zinc-300 hover:border-indigo-500 truncate max-w-[150px]">${p.name}</button>
+        <div class="inline-flex items-center rounded-md bg-zinc-900 border hairline overflow-hidden">
+          <button onclick="playSavedPlaylist(${i})" class="px-2.5 py-1 text-[11px] text-zinc-300 hover:text-white truncate max-w-[135px]">${p.name}</button>
+          <button onclick="removeSavedPlaylist(${i})" class="px-1.5 py-1 text-[10px] text-zinc-500 hover:text-rose-400 border-l hairline" title="Remove">×</button>
+        </div>
       `).join('')}
     </div>
   `;
@@ -1454,6 +1631,14 @@ function playSavedPlaylist(idx) {
   if (!p) return;
   document.getElementById('audio-iframe').src = p.url;
   document.getElementById('audio-sidebar-sub').textContent = p.name;
+  const ext = document.getElementById('audio-external-link');
+  if (ext) ext.href = p.rawUrl || p.url;
+}
+
+function removeSavedPlaylist(idx) {
+  appState.savedPlaylists.splice(idx, 1);
+  saveState();
+  renderSavedPlaylists();
 }
 
 // Spotify PKCE OAuth Flow
@@ -1658,6 +1843,116 @@ function exportProgressData() {
   a.download = `cuetpulse-backup-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+// ============================================================================
+// 6B. FINAL 50-QUESTION NTA CUET EXAM GENERATOR & REFLEX MINI-GAME
+// ============================================================================
+function openFinalExamModal() {
+  document.getElementById('final-exam-modal').classList.remove('hidden');
+}
+function closeFinalExamModal() {
+  document.getElementById('final-exam-modal').classList.add('hidden');
+}
+
+function startFinal50Exam(subKey) {
+  const subQs = getAllQuestions().filter(q => q.subject === subKey);
+  if (!subQs.length) return alert('No questions available for this subject.');
+
+  // Build exact 50-question NTA paper (50 compulsory MCQs, 60 minutes, +5 / -1)
+  const shuffledSub = [...subQs].sort(() => Math.random() - 0.5);
+  const paper = [];
+  let idx = 0;
+  while (paper.length < 50) {
+    const template = shuffledSub[idx % shuffledSub.length];
+    paper.push({
+      ...template,
+      id: `${template.id}-f50-${paper.length + 1}`,
+      year: paper.length < shuffledSub.length ? (template.year || 'CUET PYQ') : `NTA Pattern Set ${Math.floor(idx / shuffledSub.length) + 1}`
+    });
+    idx++;
+  }
+
+  launchExamEngine({
+    title: `Final 50-Q NTA CUET Paper · ${SUBJECT_META[subKey].name} (Code ${SUBJECT_META[subKey].code})`,
+    subject: subKey,
+    mode: 'mock',
+    questions: paper,
+    durationSec: 60 * 60
+  });
+}
+
+// Reflex Gridshot Mini-Game
+let gameTimer = null;
+let gameState = { active: false, score: 0, clicks: 0, timeLeft: 20, best: Number(localStorage.getItem('cuetpulse_aim_best') || 0) };
+
+function toggleGameDrawer() {
+  const drawer = document.getElementById('game-drawer');
+  drawer.classList.toggle('hidden');
+  const bestEl = document.getElementById('game-best');
+  if (bestEl) bestEl.textContent = gameState.best;
+}
+
+function startMiniGame(e) {
+  if (e) e.stopPropagation();
+  clearInterval(gameTimer);
+  gameState.active = true;
+  gameState.score = 0;
+  gameState.clicks = 0;
+  gameState.timeLeft = 20;
+
+  document.getElementById('game-score').textContent = '0';
+  document.getElementById('game-time').textContent = '20s';
+  document.getElementById('game-acc').textContent = '100% acc';
+  document.getElementById('game-start-btn').classList.add('hidden');
+  const target = document.getElementById('game-target');
+  target.classList.remove('hidden');
+  moveGameTarget();
+
+  gameTimer = setInterval(() => {
+    gameState.timeLeft--;
+    document.getElementById('game-time').textContent = gameState.timeLeft + 's';
+    if (gameState.timeLeft <= 0) {
+      clearInterval(gameTimer);
+      gameState.active = false;
+      target.classList.add('hidden');
+      const btn = document.getElementById('game-start-btn');
+      btn.textContent = `Play Again (${gameState.score} hits)`;
+      btn.classList.remove('hidden');
+      if (gameState.score > gameState.best) {
+        gameState.best = gameState.score;
+        localStorage.setItem('cuetpulse_aim_best', String(gameState.best));
+        document.getElementById('game-best').textContent = gameState.best;
+      }
+    }
+  }, 1000);
+}
+
+function moveGameTarget() {
+  const arena = document.getElementById('game-arena');
+  const target = document.getElementById('game-target');
+  const maxX = Math.max(20, arena.clientWidth - 44);
+  const maxY = Math.max(20, arena.clientHeight - 44);
+  target.style.left = Math.floor(10 + Math.random() * (maxX - 10)) + 'px';
+  target.style.top = Math.floor(10 + Math.random() * (maxY - 10)) + 'px';
+}
+
+function hitGameTarget(e) {
+  e.stopPropagation();
+  if (!gameState.active) return;
+  gameState.score++;
+  gameState.clicks++;
+  document.getElementById('game-score').textContent = gameState.score;
+  const acc = Math.round((gameState.score / gameState.clicks) * 100);
+  document.getElementById('game-acc').textContent = acc + '% acc';
+  moveGameTarget();
+}
+
+function registerArenaMiss(e) {
+  if (!gameState.active || e.target.id === 'game-target') return;
+  gameState.clicks++;
+  const acc = Math.round((gameState.score / gameState.clicks) * 100);
+  document.getElementById('game-acc').textContent = acc + '% acc';
 }
 
 // ============================================================================
