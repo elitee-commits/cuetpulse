@@ -77,13 +77,23 @@
 
         <!-- Navigation -->
         <div class="p-3 space-y-1">
-          <div class="px-2.5 pt-1 pb-1.5 text-[10px] font-medium uppercase tracking-wider text-zinc-500">Overview</div>
+          <div class="px-2.5 pt-1 pb-1.5 text-[10px] font-medium uppercase tracking-wider text-zinc-500">Overview & Workspace</div>
           <button onclick="navigate('home')" id="nav-home" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-zinc-200 bg-zinc-900/90 border border-zinc-800">
             <span class="flex items-center gap-2.5">
               <span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
               Home Dashboard
             </span>
             <span id="nav-home-count" class="font-mono-code text-[11px] text-zinc-500">0</span>
+          </button>
+          <button onclick="navigate('planner')" id="nav-planner" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50">
+            <span class="flex items-center gap-2">
+              <span>Daily Targets & Streak</span>
+            </span>
+            <span id="nav-streak-badge" class="font-mono-code text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">0d</span>
+          </button>
+          <button onclick="navigate('blackboard')" id="nav-blackboard" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50">
+            <span>Slate Blackboard</span>
+            <span class="font-mono-code text-[10px] text-zinc-500">DRAW</span>
           </button>
 
           <div class="px-2.5 pt-4 pb-1.5 text-[10px] font-medium uppercase tracking-wider text-zinc-500">Subjects (Chapter PYQs)</div>
@@ -632,7 +642,13 @@ let appState = {
     { name: 'Lofi Girl — Study Beats', url: 'https://open.spotify.com/embed/playlist/37i9dQZF1DWWQRwui0ExPn?utm_source=generator&theme=0', type: 'spotify' }
   ],
   spotifyClientId: '',
-  spotifyToken: null
+  spotifyToken: null,
+  dailyTargets: [], // [{ id, text, subject, done, date }]
+  dailyLogs: {},    // { 'YYYY-MM-DD': [{ time, text }] }
+  activeDates: [],  // ['YYYY-MM-DD', ...] for streak computation
+  planningNotes: '',
+  dailyGoalTarget: 25, // target MCQs per day
+  boardDataUrl: null
 };
 
 function loadState() {
@@ -691,15 +707,98 @@ function renderCurrentView() {
   const container = document.getElementById('view-container');
   if (appState.currentView === 'home') {
     container.innerHTML = renderHomeDashboard();
+  } else if (appState.currentView === 'planner') {
+    container.innerHTML = renderPlannerWorkspace();
+  } else if (appState.currentView === 'blackboard') {
+    container.innerHTML = renderBlackboardWorkspace();
+    initBlackboardCanvas();
   } else {
     container.innerHTML = renderSubjectWorkspace(appState.currentView);
   }
+}
+
+function getTodayKey() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function recordTodayActivity(logText) {
+  const today = getTodayKey();
+  if (!Array.isArray(appState.activeDates)) appState.activeDates = [];
+  if (!appState.activeDates.includes(today)) {
+    appState.activeDates.push(today);
+  }
+  if (logText) {
+    if (!appState.dailyLogs) appState.dailyLogs = {};
+    if (!appState.dailyLogs[today]) appState.dailyLogs[today] = [];
+    const timeStr = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    appState.dailyLogs[today].unshift({ time: timeStr, text: logText });
+  }
+  saveState();
+  updateSidebarCounters();
+}
+
+function computeStreakStats() {
+  const datesSet = new Set(appState.activeDates || []);
+  // Also infer active dates from solvedMap timestamps and sessions
+  Object.values(appState.solvedMap || {}).forEach(entry => {
+    if (entry && entry.timestamp) {
+      const d = new Date(entry.timestamp);
+      const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      datesSet.add(k);
+    }
+  });
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const todayKey = getTodayKey();
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yestKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
+
+  let currentStreak = 0;
+  let cursor = new Date(today);
+  if (!datesSet.has(todayKey) && datesSet.has(yestKey)) {
+    cursor = new Date(yesterday);
+  }
+  while (true) {
+    const k = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
+    if (datesSet.has(k)) {
+      currentStreak++;
+      cursor.setDate(cursor.getDate() - 1);
+    } else {
+      break;
+    }
+  }
+
+  // Last 14 days activity strip
+  const last14 = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    last14.push({
+      key: k,
+      label: d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
+      active: datesSet.has(k),
+      isToday: k === todayKey
+    });
+  }
+
+  return { currentStreak, totalActiveDays: datesSet.size, last14 };
 }
 
 function updateSidebarCounters() {
   const solvedCount = Object.keys(appState.solvedMap).length;
   const el = document.getElementById('nav-home-count');
   if (el) el.textContent = solvedCount;
+
+  const streak = computeStreakStats().currentStreak;
+  const sEl = document.getElementById('nav-streak-badge');
+  if (sEl) sEl.textContent = streak + 'd';
 }
 
 function getStats() {
@@ -849,6 +948,25 @@ function renderHomeDashboard() {
         <div class="card-surface p-4">
           <div class="text-[11px] text-zinc-500">Mocks Completed</div>
           <div class="text-2xl font-semibold font-mono-code text-indigo-400 mt-1">${appState.sessions.length}</div>
+        </div>
+      </div>
+
+      <!-- Today's Focus & Streak Strip -->
+      <div class="card-surface p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center font-mono-code text-sm font-semibold text-amber-400">
+            ${computeStreakStats().currentStreak}d
+          </div>
+          <div>
+            <div class="text-xs font-semibold text-zinc-100">Daily Targets & Study Streak</div>
+            <div class="text-[11px] text-zinc-500 mt-0.5">
+              ${(appState.dailyTargets || []).filter(t => t.done).length}/${(appState.dailyTargets || []).length} targets completed · ${(appState.dailyLogs?.[getTodayKey()] || []).length} actions logged today
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="navigate('blackboard')" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border hairline text-xs text-zinc-300 transition">Open Blackboard</button>
+          <button onclick="navigate('planner')" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition">Manage Daily Targets →</button>
         </div>
       </div>
 
@@ -1260,6 +1378,7 @@ function submitExam() {
     date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
   });
 
+  recordTodayActivity(`Completed "${activeExam.title}" · Score: ${score}/${activeExam.questions.length * 5} (${accuracy}% acc)`);
   saveState();
   updateSidebarCounters();
   renderExamResults({ correct, wrong, unattempted, score, accuracy });
@@ -2187,6 +2306,514 @@ function launchCustomComboMock() {
     questions: pool,
     durationSec: durMin * 60
   });
+}
+
+// ============================================================================
+// 6C. DAILY TARGETS, STREAK & ACTIVITY LOG WORKSPACE
+// ============================================================================
+function renderPlannerWorkspace() {
+  const streakStats = computeStreakStats();
+  const todayKey = getTodayKey();
+  const targets = appState.dailyTargets || [];
+  const doneCount = targets.filter(t => t.done).length;
+  const pct = targets.length ? Math.round((doneCount / targets.length) * 100) : 0;
+
+  // Count PYQs solved today
+  const solvedToday = Object.values(appState.solvedMap || {}).filter(item => {
+    if (!item || !item.timestamp) return false;
+    const d = new Date(item.timestamp);
+    const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    return k === todayKey;
+  }).length;
+
+  const goalMcqs = Number(appState.dailyGoalTarget || 25);
+  const mcqPct = Math.min(100, Math.round((solvedToday / goalMcqs) * 100));
+
+  const todayLogs = (appState.dailyLogs && appState.dailyLogs[todayKey]) ? appState.dailyLogs[todayKey] : [];
+
+  const streakCellsHtml = streakStats.last14.map(day => {
+    const bg = day.active
+      ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
+      : 'bg-[#09090B] border-zinc-800/90 text-zinc-600';
+    const ring = day.isToday ? 'ring-1 ring-indigo-500' : '';
+    return `
+      <div class="flex flex-col items-center gap-1">
+        <div class="w-8 h-8 rounded-lg border flex items-center justify-center text-[10px] font-mono-code ${bg} ${ring}" title="${day.label}">
+          ${day.active ? '✓' : '·'}
+        </div>
+        <span class="text-[9px] font-mono-code text-zinc-500">${day.label.split(' ')[0]}</span>
+      </div>
+    `;
+  }).join('');
+
+  const targetsHtml = targets.length
+    ? targets.map((t, idx) => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0C0C0F] border hairline group">
+          <label class="flex items-center gap-3 min-w-0 cursor-pointer flex-1">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleDailyTarget(${idx})" class="w-4 h-4 rounded accent-indigo-500 cursor-pointer shrink-0" />
+            <div class="min-w-0">
+              <div class="text-xs font-medium ${t.done ? 'line-through text-zinc-500' : 'text-zinc-100'} truncate">${t.text}</div>
+              <div class="text-[10px] font-mono-code text-zinc-500 mt-0.5">${t.subject || 'General'} · ${t.date || 'Today'}</div>
+            </div>
+          </label>
+          <button onclick="deleteDailyTarget(${idx})" class="text-xs text-zinc-600 hover:text-rose-400 px-2 py-1" title="Remove">✕</button>
+        </div>
+      `).join('')
+    : `<div class="py-8 text-center text-xs text-zinc-500">No targets added yet. Set 2–3 focused topics for today above.</div>`;
+
+  const logsHtml = todayLogs.length
+    ? todayLogs.map(entry => `
+        <div class="flex items-start gap-2.5 py-2 border-b hairline last:border-none text-xs">
+          <span class="font-mono-code text-[10px] text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-1.5 py-0.5 rounded shrink-0 mt-0.5">${entry.time}</span>
+          <span class="text-zinc-300 leading-snug">${entry.text}</span>
+        </div>
+      `).join('')
+    : `<div class="py-8 text-center text-xs text-zinc-500">Nothing logged yet today. Check off a target, solve PYQs, or log a manual study block below.</div>`;
+
+  return `
+    <div class="space-y-6">
+      <!-- Header -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b hairline pb-5">
+        <div>
+          <h1 class="text-xl font-semibold tracking-tight text-zinc-100">Daily Targets & Streak</h1>
+          <p class="text-xs text-zinc-500 mt-1">Flexible topic checklist, daily momentum streak, completed log & study planning.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="checkInToday()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium transition">✓ Mark Today Active</button>
+          <button onclick="clearCompletedTargets()" class="px-3 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border hairline text-xs text-zinc-300 transition">Clear Done</button>
+        </div>
+      </div>
+
+      <!-- Top Streak & Progress Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 card-surface p-5 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-zinc-500 font-mono-code">Current Study Streak</div>
+              <div class="text-3xl font-semibold font-mono-code text-amber-400 mt-1">${streakStats.currentStreak} Day${streakStats.currentStreak === 1 ? '' : 's'}</div>
+              <div class="text-[11px] text-zinc-500 mt-0.5">Total active days logged: ${streakStats.totalActiveDays}</div>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400 font-mono-code text-sm font-bold">
+              🔥
+            </div>
+          </div>
+          <div>
+            <div class="text-[10px] text-zinc-500 mb-2">Last 14 Days Consistency</div>
+            <div class="flex flex-wrap gap-1.5">${streakCellsHtml}</div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 card-surface p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-[#0C0C0F] border hairline flex flex-col justify-between gap-3">
+            <div>
+              <div class="text-[11px] text-zinc-500">Checklist Completion</div>
+              <div class="text-2xl font-semibold font-mono-code text-zinc-100 mt-1">${doneCount}<span class="text-xs text-zinc-500 font-normal">/${targets.length}</span> <span class="text-xs text-indigo-400">(${pct}%)</span></div>
+            </div>
+            <div class="w-full h-2 bg-zinc-900 rounded-full overflow-hidden">
+              <div class="h-full bg-indigo-500 transition-all" style="width:${pct}%"></div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-[#0C0C0F] border hairline flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-[11px] text-zinc-500">Today's MCQ Target</div>
+                <div class="text-2xl font-semibold font-mono-code text-emerald-400 mt-1">${solvedToday}<span class="text-xs text-zinc-500 font-normal">/${goalMcqs} Qs</span></div>
+              </div>
+              <button onclick="changeDailyMcqGoal()" class="text-[10px] font-mono-code px-2 py-1 rounded bg-zinc-900 border hairline text-zinc-400 hover:text-zinc-200">Edit Goal</button>
+            </div>
+            <div class="w-full h-2 bg-zinc-900 rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-500 transition-all" style="width:${mcqPct}%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Split: Daily Targets Checklist + Things Done Today & Planning Scratchpad -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left: Daily Targets -->
+        <div class="lg:col-span-6 card-surface p-5 space-y-4">
+          <div class="flex items-center justify-between border-b hairline pb-2.5">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-300">Today's Target Checklist</h2>
+            <span class="text-[11px] text-zinc-500">Check off as you finish</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select id="target-subject-select" class="bg-[#09090B] border hairline rounded-lg px-2.5 py-2 text-xs text-zinc-300">
+              <option value="Accountancy">Accountancy</option>
+              <option value="Economics">Economics</option>
+              <option value="Business Studies">Business Studies</option>
+              <option value="English">English</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Revision / Mock">Revision / Mock</option>
+            </select>
+            <input id="target-text-input" type="text" onkeydown="if(event.key==='Enter') addDailyTarget()" placeholder="e.g., Finish Cash Flow ratios + 15 PYQs..." class="flex-1 bg-[#09090B] border hairline rounded-lg px-3 py-2 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-indigo-500" />
+            <button onclick="addDailyTarget()" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium shrink-0">Add</button>
+          </div>
+
+          <div class="space-y-2 max-h-[360px] overflow-y-auto pr-1">
+            ${targetsHtml}
+          </div>
+        </div>
+
+        <!-- Right: Things You've Done Today + Planning & Roadmaps -->
+        <div class="lg:col-span-6 space-y-5">
+          <div class="card-surface p-5 space-y-3">
+            <div class="flex items-center justify-between border-b hairline pb-2.5">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-300">Things You've Done Today</h2>
+              <span class="text-[11px] font-mono-code text-zinc-500">${todayKey}</span>
+            </div>
+
+            <div class="flex gap-2">
+              <input id="manual-log-input" type="text" onkeydown="if(event.key==='Enter') addManualDoneLog()" placeholder="Log completed study work (e.g., Revised Macro Banking notes)..." class="flex-1 bg-[#09090B] border hairline rounded-lg px-3 py-1.5 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-emerald-500" />
+              <button onclick="addManualDoneLog()" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-xs font-medium shrink-0">Log</button>
+            </div>
+
+            <div class="max-h-[190px] overflow-y-auto pr-1">
+              ${logsHtml}
+            </div>
+          </div>
+
+          <div class="card-surface p-5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-300">Plannings, Syllabus Notes & Next-Day Queue</h2>
+              <span id="planning-save-status" class="text-[10px] font-mono-code text-zinc-500">Auto-saved</span>
+            </div>
+            <textarea id="planning-notes-area" oninput="savePlanningNotes(this.value)" rows="5" placeholder="Write your weekly chapter roadmap, board revision priorities, formulas to revise tomorrow, or rough schedule..." class="w-full bg-[#09090B] border hairline rounded-xl p-3 text-xs text-zinc-200 leading-relaxed placeholder-zinc-600 focus:outline-none focus:border-indigo-500">${appState.planningNotes || ''}</textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function addDailyTarget() {
+  const input = document.getElementById('target-text-input');
+  const subSel = document.getElementById('target-subject-select');
+  const text = input ? input.value.trim() : '';
+  if (!text) return;
+  if (!Array.isArray(appState.dailyTargets)) appState.dailyTargets = [];
+  appState.dailyTargets.unshift({
+    id: 'tgt-' + Date.now(),
+    text,
+    subject: subSel ? subSel.value : 'General',
+    done: false,
+    date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+  });
+  saveState();
+  renderCurrentView();
+}
+
+function toggleDailyTarget(idx) {
+  const item = appState.dailyTargets[idx];
+  if (!item) return;
+  item.done = !item.done;
+  if (item.done) {
+    recordTodayActivity(`Completed target [${item.subject}]: ${item.text}`);
+  } else {
+    saveState();
+  }
+  renderCurrentView();
+}
+
+function deleteDailyTarget(idx) {
+  appState.dailyTargets.splice(idx, 1);
+  saveState();
+  renderCurrentView();
+}
+
+function clearCompletedTargets() {
+  appState.dailyTargets = (appState.dailyTargets || []).filter(t => !t.done);
+  saveState();
+  renderCurrentView();
+}
+
+function checkInToday() {
+  recordTodayActivity('Checked in for today’s study session');
+  renderCurrentView();
+}
+
+function addManualDoneLog() {
+  const inp = document.getElementById('manual-log-input');
+  const val = inp ? inp.value.trim() : '';
+  if (!val) return;
+  recordTodayActivity(val);
+  renderCurrentView();
+}
+
+function changeDailyMcqGoal() {
+  const next = prompt('Set your daily MCQ target (e.g., 25 or 50):', String(appState.dailyGoalTarget || 25));
+  if (next && !isNaN(Number(next)) && Number(next) > 0) {
+    appState.dailyGoalTarget = Math.round(Number(next));
+    saveState();
+    renderCurrentView();
+  }
+}
+
+function savePlanningNotes(val) {
+  appState.planningNotes = val;
+  saveState();
+  const st = document.getElementById('planning-save-status');
+  if (st) {
+    st.textContent = 'Saved ✓';
+    setTimeout(() => { if (st) st.textContent = 'Auto-saved'; }, 1200);
+  }
+}
+
+// ============================================================================
+// 6D. REALISTIC SLATE BLACKBOARD WITH CHALK / MARKER DRAWING ENGINE
+// ============================================================================
+let bbCanvas = null;
+let bbCtx = null;
+let bbDrawing = false;
+let bbLastX = 0;
+let bbLastY = 0;
+let bbColor = '#F8FAFC'; // Chalk / liquid marker white
+let bbSize = 3;
+let bbTool = 'marker'; // 'marker' | 'eraser'
+let bbHistory = [];
+
+function renderBlackboardWorkspace() {
+  const colors = [
+    { name: 'Chalk White', hex: '#F8FAFC' },
+    { name: 'Warm Yellow', hex: '#FDE047' },
+    { name: 'Sky Cyan', hex: '#38BDF8' },
+    { name: 'Mint Green', hex: '#4ADE80' },
+    { name: 'Coral Pink', hex: '#FB7185' },
+    { name: 'Amber Orange', hex: '#FDBA74' }
+  ];
+
+  const swatchesHtml = colors.map(c => `
+    <button onclick="setBlackboardColor('${c.hex}')" data-bb-color="${c.hex}"
+      class="bb-swatch w-6 h-6 rounded-full border-2 transition ${bbColor === c.hex && bbTool === 'marker' ? 'border-white scale-110 ring-2 ring-indigo-500/60' : 'border-zinc-700 opacity-85 hover:opacity-100'}"
+      style="background-color:${c.hex}" title="${c.name}">
+    </button>
+  `).join('');
+
+  return `
+    <div class="space-y-4">
+      <!-- Header -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b hairline pb-4">
+        <div>
+          <h1 class="text-xl font-semibold tracking-tight text-zinc-100">Slate Blackboard</h1>
+          <p class="text-xs text-zinc-500 mt-0.5">Rough work for Accountancy ratios, Economics graphs, Python dry-runs & mindmaps.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="undoBlackboard()" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border hairline text-xs text-zinc-300 transition">Undo</button>
+          <button onclick="downloadBlackboardPng()" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border hairline text-xs text-zinc-300 transition">Save PNG</button>
+          <button onclick="clearBlackboard()" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs text-rose-300 transition">Wipe Board</button>
+        </div>
+      </div>
+
+      <!-- Realistic Wooden-Framed Slate Blackboard Container -->
+      <div class="rounded-2xl p-2.5 sm:p-3.5 shadow-2xl border border-[#3E2C1C]" style="background: linear-gradient(145deg, #2D1E12 0%, #1F140C 50%, #2B1C10 100%);">
+        <!-- Slate Surface -->
+        <div class="relative rounded-xl overflow-hidden border border-black/80 shadow-inner" style="background: radial-gradient(circle at 35% 25%, #1D2421 0%, #131816 58%, #0E1210 100%);">
+          <!-- Subtle slate grain / chalk dust overlay -->
+          <div class="pointer-events-none absolute inset-0 opacity-20" style="background-image: radial-gradient(rgba(255,255,255,0.14) 1px, transparent 0), radial-gradient(rgba(255,255,255,0.06) 1px, transparent 0); background-size: 26px 26px; background-position: 0 0, 13px 13px;"></div>
+          <canvas id="slate-blackboard-canvas" class="w-full h-[460px] sm:h-[520px] block touch-none cursor-crosshair relative z-10"></canvas>
+        </div>
+
+        <!-- Bottom Chalk / Marker Tray -->
+        <div class="mt-2.5 px-3 py-2 rounded-xl bg-[#140E09]/90 border border-[#3A281A] flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="text-[10px] font-mono-code uppercase tracking-wider text-amber-200/60">Markers</span>
+            <div class="flex items-center gap-2">${swatchesHtml}</div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="setBlackboardSize(2)" id="bb-size-2" class="bb-size-btn px-2 py-1 rounded text-[11px] font-mono-code ${bbSize === 2 ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200'}">Fine</button>
+            <button onclick="setBlackboardSize(4)" id="bb-size-4" class="bb-size-btn px-2 py-1 rounded text-[11px] font-mono-code ${bbSize === 4 ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200'}">Medium</button>
+            <button onclick="setBlackboardSize(8)" id="bb-size-8" class="bb-size-btn px-2 py-1 rounded text-[11px] font-mono-code ${bbSize === 8 ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200'}">Bold</button>
+            <span class="text-zinc-700">|</span>
+            <button onclick="toggleBlackboardEraser()" id="bb-eraser-btn" class="px-3 py-1 rounded-lg border text-xs font-medium transition ${bbTool === 'eraser' ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-zinc-900 border-zinc-700 text-zinc-300 hover:text-white'}">
+              Felt Duster (Eraser)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function initBlackboardCanvas() {
+  bbCanvas = document.getElementById('slate-blackboard-canvas');
+  if (!bbCanvas) return;
+  const rect = bbCanvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  bbCanvas.width = rect.width * dpr;
+  bbCanvas.height = rect.height * dpr;
+  bbCtx = bbCanvas.getContext('2d');
+  bbCtx.scale(dpr, dpr);
+  bbCtx.lineCap = 'round';
+  bbCtx.lineJoin = 'round';
+
+  // Restore saved drawing if available
+  if (appState.boardDataUrl) {
+    const img = new Image();
+    img.onload = () => {
+      bbCtx.drawImage(img, 0, 0, rect.width, rect.height);
+    };
+    img.src = appState.boardDataUrl;
+  }
+
+  const getPos = (e) => {
+    const r = bbCanvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: clientX - r.left, y: clientY - r.top };
+  };
+
+  const startDraw = (e) => {
+    e.preventDefault();
+    bbDrawing = true;
+    // Save snapshot for undo
+    try {
+      if (bbHistory.length > 15) bbHistory.shift();
+      bbHistory.push(bbCanvas.toDataURL());
+    } catch (err) {}
+    const pos = getPos(e);
+    bbLastX = pos.x;
+    bbLastY = pos.y;
+    drawStroke(pos.x + 0.1, pos.y + 0.1);
+  };
+
+  const moveDraw = (e) => {
+    if (!bbDrawing) return;
+    e.preventDefault();
+    const pos = getPos(e);
+    drawStroke(pos.x, pos.y);
+    bbLastX = pos.x;
+    bbLastY = pos.y;
+  };
+
+  const endDraw = () => {
+    if (!bbDrawing) return;
+    bbDrawing = false;
+    try {
+      appState.boardDataUrl = bbCanvas.toDataURL('image/png');
+      saveState();
+    } catch (err) {}
+  };
+
+  bbCanvas.addEventListener('mousedown', startDraw);
+  bbCanvas.addEventListener('mousemove', moveDraw);
+  window.addEventListener('mouseup', endDraw);
+
+  bbCanvas.addEventListener('touchstart', startDraw, { passive: false });
+  bbCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+  window.addEventListener('touchend', endDraw);
+}
+
+function drawStroke(x, y) {
+  if (!bbCtx) return;
+  bbCtx.save();
+  if (bbTool === 'eraser') {
+    bbCtx.globalCompositeOperation = 'destination-out';
+    bbCtx.strokeStyle = 'rgba(0,0,0,1)';
+    bbCtx.lineWidth = 28;
+    bbCtx.shadowBlur = 0;
+  } else {
+    bbCtx.globalCompositeOperation = 'source-over';
+    bbCtx.strokeStyle = bbColor;
+    bbCtx.lineWidth = bbSize;
+    // Subtle chalk/liquid marker glow & textured edge on slate
+    bbCtx.shadowColor = bbColor;
+    bbCtx.shadowBlur = 1.6;
+  }
+
+  bbCtx.beginPath();
+  bbCtx.moveTo(bbLastX, bbLastY);
+  bbCtx.lineTo(x, y);
+  bbCtx.stroke();
+
+  // Secondary micro-grain pass for realistic chalk/marker feel
+  if (bbTool === 'marker') {
+    bbCtx.globalAlpha = 0.35;
+    bbCtx.lineWidth = bbSize + 1.2;
+    bbCtx.beginPath();
+    bbCtx.moveTo(bbLastX + 0.4, bbLastY - 0.3);
+    bbCtx.lineTo(x + 0.4, y - 0.3);
+    bbCtx.stroke();
+  }
+  bbCtx.restore();
+}
+
+function setBlackboardColor(hex) {
+  bbColor = hex;
+  bbTool = 'marker';
+  document.querySelectorAll('.bb-swatch').forEach(btn => {
+    const isSel = btn.getAttribute('data-bb-color') === hex;
+    btn.classList.toggle('border-white', isSel);
+    btn.classList.toggle('scale-110', isSel);
+    btn.classList.toggle('border-zinc-700', !isSel);
+  });
+  const erBtn = document.getElementById('bb-eraser-btn');
+  if (erBtn) {
+    erBtn.className = 'px-3 py-1 rounded-lg border text-xs font-medium transition bg-zinc-900 border-zinc-700 text-zinc-300 hover:text-white';
+  }
+}
+
+function setBlackboardSize(sz) {
+  bbSize = sz;
+  bbTool = 'marker';
+  [2, 4, 8].forEach(s => {
+    const b = document.getElementById('bb-size-' + s);
+    if (b) {
+      b.className = `bb-size-btn px-2 py-1 rounded text-[11px] font-mono-code ${s === sz ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200'}`;
+    }
+  });
+}
+
+function toggleBlackboardEraser() {
+  bbTool = bbTool === 'eraser' ? 'marker' : 'eraser';
+  const erBtn = document.getElementById('bb-eraser-btn');
+  if (erBtn) {
+    erBtn.className = bbTool === 'eraser'
+      ? 'px-3 py-1 rounded-lg border text-xs font-medium transition bg-amber-500/20 border-amber-400 text-amber-200'
+      : 'px-3 py-1 rounded-lg border text-xs font-medium transition bg-zinc-900 border-zinc-700 text-zinc-300 hover:text-white';
+  }
+}
+
+function undoBlackboard() {
+  if (!bbHistory.length || !bbCanvas || !bbCtx) return;
+  const prevUrl = bbHistory.pop();
+  const rect = bbCanvas.getBoundingClientRect();
+  const img = new Image();
+  img.onload = () => {
+    bbCtx.clearRect(0, 0, rect.width, rect.height);
+    bbCtx.drawImage(img, 0, 0, rect.width, rect.height);
+    appState.boardDataUrl = bbCanvas.toDataURL('image/png');
+    saveState();
+  };
+  img.src = prevUrl;
+}
+
+function clearBlackboard() {
+  if (!bbCanvas || !bbCtx) return;
+  try {
+    bbHistory.push(bbCanvas.toDataURL());
+  } catch (e) {}
+  const rect = bbCanvas.getBoundingClientRect();
+  bbCtx.clearRect(0, 0, rect.width, rect.height);
+  appState.boardDataUrl = null;
+  saveState();
+}
+
+function downloadBlackboardPng() {
+  if (!bbCanvas) return;
+  // Composite onto dark slate background for clean export
+  const exportCanvas = document.createElement('canvas');
+  exportCanvas.width = bbCanvas.width;
+  exportCanvas.height = bbCanvas.height;
+  const eCtx = exportCanvas.getContext('2d');
+  eCtx.fillStyle = '#131816';
+  eCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+  eCtx.drawImage(bbCanvas, 0, 0);
+  const a = document.createElement('a');
+  a.href = exportCanvas.toDataURL('image/png');
+  a.download = `blackboard-notes-${getTodayKey()}.png`;
+  a.click();
 }
 
 // ============================================================================
